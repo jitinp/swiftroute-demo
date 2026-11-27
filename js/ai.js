@@ -2,7 +2,7 @@
 // a message only goes to the AI (Claude Haiku 5.5, through the proxy) when the rules return
 // "unknown" and the phone is online. If the AI is off, slow or unreachable, the message stays
 // "unknown" and goes to a person, exactly as before.
-import { AI_URL } from './config.js?v=13';
+import { AI_URL } from './config.js?v=14';
 
 export const aiOn = () => !!AI_URL;
 const cache = new Map();

@@ -1,13 +1,13 @@
 // SwiftRoute v2: one static page, hash routes, no login, no backend, no AI.
-import { Clock, DAY_START, DAY_END, read, write } from './sync.js?v=13';
-import { ctx, ui, esc, fmt, syncFor, stateNow, emit } from './ctx.js?v=13';
-import { parseDriverMessage } from './parser.js?v=13';
-import { parseCSV } from './rules.js?v=13';
-import { aiOn, aiParse } from './ai.js?v=13';
-import { viewDriver, viewIssues, viewTrack, viewTrackIndex, viewParser, autoReply } from './views_v1.js?v=13';
-import { viewParcels, viewParcel, viewIntake, viewZones, rowToOrder } from './views_ops.js?v=13';
-import { viewImpact } from './impact.js?v=13';
-import { viewPerformance } from './perf.js?v=13';
+import { Clock, DAY_START, DAY_END, read, write } from './sync.js?v=14';
+import { ctx, ui, esc, fmt, syncFor, stateNow, emit } from './ctx.js?v=14';
+import { parseDriverMessage } from './parser.js?v=14';
+import { parseCSV } from './rules.js?v=14';
+import { aiOn, aiParse } from './ai.js?v=14';
+import { viewDriver, viewIssues, viewTrack, viewTrackIndex, viewParser, autoReply } from './views_v1.js?v=14';
+import { viewParcels, viewParcel, viewIntake, viewZones, rowToOrder } from './views_ops.js?v=14';
+import { viewImpact } from './impact.js?v=14';
+import { viewPerformance } from './perf.js?v=14';
 
 const $app = document.getElementById('app');
 ctx.day = await fetch('data/day.json').then(r => r.json());
@@ -352,3 +352,6 @@ setInterval(() => {
 }, 500);
 syncFor('office');
 render();
+
+// offline: save the app on the device so it opens with no signal (sw.js)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(err => console.warn('offline mode unavailable:', err.message));
