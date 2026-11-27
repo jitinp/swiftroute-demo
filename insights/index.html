@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftRoute operations review</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{--color-bg:#F7F5F0;--color-panel:#fff;--color-fg:#16202E;--color-fg-muted:#5c6673;--color-border-line:#e2ddd3;--color-ok:#2f7d55;--color-bad:#b8432f;
+--cds-text-secondary:#5c6673;--cds-border:#d6d0c6;--cds-chart-axis:#b9b2a6;--cds-chart-grid:#ece8e0;--cds-chart-reference:#8f887c;--cds-surface-popover:#fff;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12);
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:28px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:8px;
+--font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 24px 48px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:20px;color:var(--color-fg-muted)}
+.top a{color:var(--color-fg);border:1px solid var(--color-border-line);background:#fff;border-radius:8px;padding:6px 12px;text-decoration:none}
+.dash-select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--color-border-line);border-radius:8px;background:#fff;color:var(--color-fg)}
+.dash-skeleton{opacity:.45}
+</style>
+<script>
+(function () {
+  const SOURCES = {pnl: 'rows', waste: 'rows', shifts: 'rows', f_staff: 'rows', deliveries: 'loader', coord: 'loader'};
+  const DEFAULTS = {city: '', from: '2026-06-01', to: '2026-11-25', grain: 'day', file: ''};
+  const loaders = {}, calcs = {}, draws = {}, cbs = [], raw = {};
+  let ready = false, failed = false, cache = {};
+  const fromHash = () => { const o = {}; new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { o[k] = v; }); return o; };
+  let P = Object.assign({}, DEFAULTS, fromHash());
+  const els = (n) => document.querySelectorAll('[data-draw="' + n + '"]');
+  function render(n) {
+    const d = draws[n]; if (!d) return;
+    els(n).forEach((el) => { try { if (d.mount && !el.__st) el.__st = d.mount(el) || {}; d.update(el, el.__st || {}); } catch (e) { console.error(n, e); } });
+  }
+  function renderAll() { Object.keys(draws).forEach(render); cbs.forEach((cb) => { try { cb(); } catch (e) { console.error(e); } }); }
+  function sync() { cache = {}; const q = new URLSearchParams(); Object.keys(P).forEach((k) => { if (P[k] !== '' && P[k] !== DEFAULTS[k]) q.set(k, P[k]); }); history.replaceState(null, '', q.toString() ? '#' + q : location.pathname); renderAll(); }
+  window.dash = {
+    colors: null,
+    loader: (n, o) => { loaders[n] = o.fn; },
+    calc: (n, o) => { calcs[n] = o; },
+    draw: (n, spec) => { if (spec === undefined) { render(n); return; } draws[n] = typeof spec === 'function' ? {update: (el) => spec(el)} : spec; render(n); },
+    data: (n) => {
+      if (SOURCES[n]) return !ready ? {status: failed ? 'error' : 'loading'} : raw[n] ? Object.assign({status: 'ok'}, raw[n]) : {status: 'missing'};
+      const c = calcs[n]; if (!c) return {status: 'missing'};
+      if (cache[n]) return cache[n];
+      const ins = (c.inputs || []).map(dash.data), bad = ins.find((d) => d.status !== 'ok');
+      if (bad) return {status: bad.status};
+      try { cache[n] = {status: 'ok', data: c.fn(...ins.map((d) => d.data))}; } catch (e) { console.error(n, e); cache[n] = {status: 'error'}; }
+      return cache[n];
+    },
+    params: () => Object.assign({}, P),
+    setParams: (o) => { Object.assign(P, o); sync(); },
+    resetParams: () => { P = Object.assign({}, DEFAULTS); sync(); },
+    onData: (cb) => { cbs.push(cb); },
+    setLink: () => {}
+  };
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderAll, 150); });
+  addEventListener('DOMContentLoaded', () => {
+    renderAll();
+    Promise.all(Object.keys(SOURCES).map((n) => fetch('data/' + n + '.json').then((r) => { if (!r.ok) throw new Error(n); return r.json(); }).then((answer) => {
+      raw[n] = SOURCES[n] === 'rows' ? {data: answer.rows, columns: Object.keys(answer.rows[0] || {})} : loaders[n]({answer});
+    }))).then(() => { ready = true; sync(); }, (e) => { console.error(e); failed = true; renderAll(); });
+  });
+})();
+</script>
+</head><body><main class="wrap">
+<nav class="top"><a href="../">&larr; Live demo</a><a href="../deck/">Deck</a><span>Synthetic data, 1 June to 26 Nov 2026</span></nav>
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sr{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.sr-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.sr-lede{margin:var(--cds-gap-xs) 0 0;color:var(--color-fg-muted);max-width:75ch;line-height:1.55}
+.sr-lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.sr-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
+.sr-field{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-width:0}
+.sr-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-panel);color:var(--color-fg);cursor:pointer;white-space:nowrap}
+.sr-btn:hover{border-color:var(--color-fg-muted)}
+.sr-btn.sr-primary{background-color:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.sr-btn.sr-on{border-color:var(--color-fg)}
+.sr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.sr-kpi{background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:4px;min-width:0}
+.sr-kpi-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sr-kpi-value{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr-kpi-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm) var(--cds-gap-md)}
+.sr-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.sr-hint{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);flex:1 1 260px}
+.sr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:var(--cds-gap-md)}
+.sr-card{background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.sr-card.sr-wide{grid-column:1/-1}
+.sr-card-head{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.sr-card-title{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0;line-height:1.35}
+.sr-card-meta{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.sr-actions{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.sr-actions .sr-btn{padding:3px 8px}
+.sr-ctrls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:var(--cds-pad-md);border:1px dashed var(--color-border-line);border-radius:var(--cds-radius)}
+.sr-ctrls .dash-select,.sr-input{width:100%;box-sizing:border-box}
+.sr-input{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg)}
+.sr-chart{position:relative;min-height:240px}
+.sr-chart svg{display:block;overflow:visible}
+.sr-chart .tick text,.sr-measure{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.sr-chart .domain{stroke:var(--cds-chart-axis)}
+.sr-chart .sr-grid-y .tick line,.sr-chart .sr-grid-x .tick line{stroke:var(--cds-chart-grid)}
+.sr-chart .sr-grid-y .domain,.sr-chart .sr-grid-x .domain{display:none}
+.sr-val{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.sr-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.sr-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sr-tip{position:absolute;pointer-events:none;background-color:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);z-index:5;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sr-tip-h{color:var(--cds-text-secondary);margin-bottom:2px}
+.sr-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:4px 0 0}
+.sr-donut{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center}
+.sr-dlist{display:flex;flex-direction:column;gap:3px;font-size:var(--cds-font-size-caption);min-width:180px;flex:1}
+.sr-dlist div{display:flex;gap:6px;align-items:baseline}
+.sr-dlist span.sr-dl{flex:1;color:var(--color-fg-muted)}
+.sr-tablewrap{overflow:auto;max-height:340px}
+.sr-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.sr-table th,.sr-table td{padding:4px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.sr-table th:first-child,.sr-table td:first-child{text-align:left}
+.sr-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);position:sticky;top:0;background-color:var(--color-panel)}
+.sr-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55}
+.sr-notes summary{cursor:pointer;color:var(--color-fg)}
+.sr-notes ul{padding-left:18px}
+.sr-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border-line);flex-wrap:wrap}
+.sr-tab-btn{font:inherit;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 12px;color:var(--color-fg-muted);cursor:pointer}
+.sr-tab-btn[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.sr-section{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.sr-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.sr-file{text-align:left;font:inherit;padding:8px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-panel);color:var(--color-fg);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sr-file:hover{border-color:var(--color-fg-muted)}
+.sr-file.sr-on{border-color:var(--color-fg);box-shadow:inset 0 0 0 1px var(--color-fg)}
+.sr-file-name{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);overflow-wrap:anywhere}
+.sr-file-desc{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sr-fv{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.sr-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:var(--cds-gap-sm)}
+.sr-col{background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:4px;min-width:0}
+.sr-col-head{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.sr-col-name{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-badge{font-size:var(--cds-font-size-caption);padding:0 6px;border-radius:999px;border:1px solid var(--color-border-line);color:var(--color-fg-muted);flex-shrink:0}
+.sr-stat{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.sr-mini{min-height:64px;position:relative}
+.sr-mini svg{display:block}
+.sr-hrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:6px;align-items:center;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.sr-hrow-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-fg-muted)}
+.sr-track{height:8px;border-radius:2px;background-color:var(--cds-chart-grid)}
+.sr-fill{height:100%;border-radius:2px}
+.sr-readout{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-height:1.4em;font-variant-numeric:tabular-nums}
+.sr-table td.sr-cell{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.sr-card > .sr-hint,.sr-card > .sr-note{flex:none;margin:0}
+.sr-duo{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:var(--cds-gap-md)}
+.sr-mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--cds-gap-sm)}
+.sr-mstat{display:flex;flex-direction:column;gap:2px;padding:var(--cds-pad-sm) 0;border-top:1px solid var(--color-border-line)}
+.sr-mstat b{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr-seg{display:flex;flex-wrap:wrap;gap:4px}
+.sr-seg .sr-btn[aria-pressed="true"]{background-color:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.sr-empty{font-size:var(--cds-font-size-body);color:var(--color-fg-muted);padding:var(--cds-pad-lg)}
+</style>
+
+<div class="sr">
+  <header id="top">
+    <h1 class="sr-title">SwiftRoute operations review</h1>
+    <p class="sr-lede" id="takeaway">
+      <span data-variant="pos">Across <b data-draw="scope">—</b> from <b data-draw="range">—</b>, SwiftRoute made <b class="dash-skeleton" data-draw="k-contrib" data-source="kpis" data-field="contribution" data-row="0">—</b> contribution, a <b class="dash-skeleton" data-draw="k-margin" data-source="kpis" data-field="margin_pct" data-row="0">—</b> margin. Avoidable cost (failed drops, redeliveries, late overtime, credits and support) came to <b class="dash-skeleton" data-draw="k-waste" data-source="kpis" data-field="avoidable" data-row="0">—</b>, <b class="dash-skeleton" data-draw="k-ratio" data-source="kpis" data-field="avoidable_vs_profit" data-row="0">—</b> the profit.</span>
+      <span data-variant="neg" hidden>Across <b data-draw="scope">—</b> from <b data-draw="range">—</b>, SwiftRoute ran at a loss of <b class="dash-skeleton" data-draw="k-contrib" data-source="kpis" data-field="contribution" data-row="0">—</b>, with <b class="dash-skeleton" data-draw="k-waste" data-source="kpis" data-field="avoidable" data-row="0">—</b> of avoidable cost on top.</span>
+    </p>
+  </header>
+
+  <section class="sr-section" id="overview" data-tab="overview">
+  <div class="sr-filters" id="filters">
+    <label class="sr-field">City
+      <select class="dash-select" id="f-city" aria-label="City">
+        <option value="">All cities</option>
+        <option value="Manchester">Manchester</option>
+        <option value="Leeds">Leeds</option>
+        <option value="Birmingham">Birmingham</option>
+      </select>
+    </label>
+    <label class="sr-field">From
+      <select class="dash-select" data-draw="f-from" aria-label="From date"></select>
+    </label>
+    <label class="sr-field">To
+      <select class="dash-select" data-draw="f-to" aria-label="To date"></select>
+    </label>
+    <div class="sr-field">Quick range
+      <div class="sr-seg" role="group" aria-label="Quick date range">
+        <button type="button" class="sr-btn" data-range="7">Last 7 days</button>
+        <button type="button" class="sr-btn" data-range="28">Last 4 weeks</button>
+        <button type="button" class="sr-btn" data-range="91">Last 3 months</button>
+        <button type="button" class="sr-btn" data-range="all">All 6 months</button>
+      </div>
+    </div>
+    <div class="sr-field">Show figures per
+      <div class="sr-seg" role="group" aria-label="Show figures per day, week or month">
+        <button type="button" class="sr-btn" data-grain="day">Day</button>
+        <button type="button" class="sr-btn" data-grain="week">Week</button>
+        <button type="button" class="sr-btn" data-grain="month">Month</button>
+      </div>
+    </div>
+    <button type="button" class="sr-btn" id="f-reset">Reset filters</button>
+  </div>
+
+  <section class="sr-kpis" id="kpis" aria-label="Headline figures">
+    <div class="sr-kpi" id="kpi-revenue"><span class="sr-kpi-label">Revenue</span><span class="sr-kpi-value dash-skeleton" data-draw="k-rev" data-source="kpis" data-field="revenue" data-row="0" data-fetchpriority="high">—</span><span class="sr-kpi-sub"><span class="dash-skeleton" data-draw="k-rev-day" data-source="kpis" data-field="revenue_per_period" data-row="0">—</span> <span data-draw="g-a"></span> on average</span></div>
+    <div class="sr-kpi" id="kpi-cost"><span class="sr-kpi-label">Total cost</span><span class="sr-kpi-value dash-skeleton" data-draw="k-cost" data-source="kpis" data-field="cost" data-row="0">&#8212;</span><span class="sr-kpi-sub"><span class="dash-skeleton" data-draw="k-cost-day" data-source="kpis" data-field="cost_per_period" data-row="0">&#8212;</span> <span data-draw="g-a"></span> on average</span></div>
+    <div class="sr-kpi" id="kpi-contribution"><span class="sr-kpi-label">Contribution (profit)</span><span class="sr-kpi-value dash-skeleton" data-draw="k-contrib" data-source="kpis" data-field="contribution" data-row="0">—</span><span class="sr-kpi-sub"><span class="dash-skeleton" data-draw="k-margin" data-source="kpis" data-field="margin_pct" data-row="0">—</span> margin</span></div>
+    <div class="sr-kpi" id="kpi-avoidable"><span class="sr-kpi-label">Avoidable cost</span><span class="sr-kpi-value dash-skeleton" data-draw="k-waste" data-source="kpis" data-field="avoidable" data-row="0">—</span><span class="sr-kpi-sub"><span class="dash-skeleton" data-draw="k-ratio" data-source="kpis" data-field="avoidable_vs_profit" data-row="0">—</span> contribution</span></div>
+    <div class="sr-kpi" id="kpi-ftd"><span class="sr-kpi-label">First-time delivery</span><span class="sr-kpi-value dash-skeleton" data-draw="k-ftd" data-source="kpis" data-field="first_time_pct" data-row="0">—</span><span class="sr-kpi-sub">of attempted drops</span></div>
+    <div class="sr-kpi" id="kpi-ontime"><span class="sr-kpi-label">On time</span><span class="sr-kpi-value dash-skeleton" data-draw="k-ontime" data-source="kpis" data-field="on_time_pct" data-row="0">—</span><span class="sr-kpi-sub">of completed drops</span></div>
+    <div class="sr-kpi" id="kpi-completed"><span class="sr-kpi-label">Deliveries completed</span><span class="sr-kpi-value dash-skeleton" data-draw="k-done" data-source="kpis" data-field="completed" data-row="0">—</span><span class="sr-kpi-sub"><span class="dash-skeleton" data-draw="k-done-day" data-source="kpis" data-field="completed_per_period" data-row="0">—</span> <span data-draw="g-a"></span> on average</span></div>
+  </section>
+
+  <section class="sr-duo" id="money-and-time">
+    <div class="sr-card" id="where-money-goes">
+      <h2 class="sr-h2">Where the revenue goes</h2>
+      <p class="sr-hint">Revenue first, then each cost taken out of it, biggest first. What's left is the profit, which the data calls contribution: revenue minus every cost SwiftRoute records, before tax and anything outside this data. Office staff pay is the full daily pay of the 3 dispatchers, the support agent and the ops manager, whatever they spend the day on. Percentages are shares of revenue for the cities and days in the filters, and the lines marked &#8224; contain avoidable cost.</p>
+      <div class="sr-chart" data-draw="waterfall" data-source="money_split" style="min-height:380px"></div>
+    </div>
+    <div class="sr-card" id="coordination">
+      <h2 class="sr-h2">Coordination time: dispatch and support</h2>
+      <p class="sr-lede" style="margin:0">In an average <span data-draw="g-unit"></span>, coordinating the deliveries takes <b class="dash-skeleton" data-draw="c-hpd" data-source="coord_total" data-field="hours_per_period" data-row="0">&#8212;</b> of staff time and that time costs <b class="dash-skeleton" data-draw="c-cpd" data-source="coord_total" data-field="cost_per_period" data-row="0">&#8212;</b>. Each day it is as much as <b class="dash-skeleton" data-draw="c-fte" data-source="coord_total" data-field="full_time_people" data-row="0">&#8212;</b> people working full 8-hour days. The office team doing it is <b data-draw="c-team" data-source="coord_total" data-field="team">&#8212;</b>.</p>
+      <div class="sr-mstats">
+        <div class="sr-mstat"><span class="sr-kpi-label">Days covered</span><b class="dash-skeleton" data-draw="c-days" data-source="coord_total" data-field="days" data-row="0">&#8212;</b></div>
+        <div class="sr-mstat"><span class="sr-kpi-label">Tasks <span data-draw="g-a"></span></span><b class="dash-skeleton" data-draw="c-tpd" data-source="coord_total" data-field="tasks_per_period" data-row="0">&#8212;</b></div>
+        <div class="sr-mstat"><span class="sr-kpi-label">Average task</span><b class="dash-skeleton" data-draw="c-avg" data-source="coord_total" data-field="avg_minutes" data-row="0">&#8212;</b></div>
+        <div class="sr-mstat"><span class="sr-kpi-label">Broke into other work</span><b class="dash-skeleton" data-draw="c-int" data-source="coord_total" data-field="interrupted_pct" data-row="0">&#8212;</b></div>
+      </div>
+
+      <h3 class="sr-card-title" style="margin-top:var(--cds-gap-md)">Who does it, in an average day</h3>
+      <p class="sr-hint">Hours each person logged on a day they work. The upright line on each bar is a full 8-hour shift. The dispatchers' logged tasks fill most of a shift, so their bars are a fair picture of how busy they are. The support agent only logs customer enquiries and the ops manager only logs the few dispatch tasks they help with, so their bars show part of their day, not how much work they have.</p>
+      <div class="sr-chart" data-draw="coord-people" data-source="coord_people" style="min-height:120px"></div>
+    </div>
+  </section>
+
+  <section class="sr-duo" id="coordination-detail">
+    <div class="sr-card" id="coordination-tasks">
+      <h2 class="sr-h2">What the coordination time goes on, in an average <span data-draw="g-unit"></span></h2>
+      <p class="sr-hint">The whole office team's hours on each kind of task, with who does it, how often it happens and how long it takes.</p>
+      <div class="sr-chart" data-draw="coord-tasks" data-source="coord_tasks" style="min-height:220px"></div>
+    </div>
+    <div class="sr-card" id="coordination-hours">
+      <h2 class="sr-h2">How many people are busy coordinating, hour by hour</h2>
+      <p class="sr-hint">On an average day: 1.0 means one person was busy for that whole hour. Each task is spread over the clock time it took.</p>
+      <div class="sr-chart" data-draw="coord-hours" data-source="coord_hours" style="min-height:340px"></div>
+
+      <p class="sr-note">Dispatch work comes from dispatch_activity.csv (3 dispatchers and the ops manager). The support agent's time comes from the handling minutes in customer_enquiries.csv, which has no interruption flag. The "who does it" and "hour by hour" charts always show an average day, whatever Day / Week / Month says, because a person's day and the hours of the clock don't add up over a week. Enquiries a dispatcher took are counted once, in the dispatch log. "Broke into other work" is the share of dispatch time spent on tasks marked as interrupting something else. The 8-hour shift is an assumption.</p>
+    </div>
+  </section>
+
+  <section id="charts">
+    <div class="sr-bar" style="margin-bottom:var(--cds-gap-md)">
+      <h2 class="sr-h2">Charts</h2>
+      <span class="sr-hint">Press Edit on any chart to change its data, metric, grouping, split and chart type. Add, duplicate, widen, reorder or remove charts. Your layout is kept in this browser. Everything here is synthetic data.</span>
+      <button type="button" class="sr-btn sr-primary" id="add-chart">+ Add chart</button>
+      <button type="button" class="sr-btn" id="reset-charts">Reset charts</button>
+    </div>
+    <div class="sr-grid" data-draw="charts"></div>
+  </section>
+
+  <details class="sr-notes" id="notes">
+    <summary>Definitions and caveats</summary>
+    <ul>
+      <li><b>Contribution</b> is revenue minus every cost in the daily P&amp;L: driver pay, vehicles, hubs, office staff, admin, redeliveries, returns, SLA credits and support.</li>
+      <li><b>Avoidable cost</b> is the slice of those costs the ledger marks as avoidable: overtime caused by running late, failed first attempts, redelivery runs, support handling, SLA credits on late express and returns to origin.</li>
+      <li><b>First-time delivery</b> and <b>on-time</b> across several cities or days are weighted by attempted and completed drops.</li>
+      <li>The data runs from 1 Jun to 26 Nov 2026. 26 Nov is today and only half run (clock 13:15), so the default range and the quick ranges stop at 25 Nov. Pick 26 Nov in To to include it.</li>
+      <li><b>Day / Week / Month</b> turns the "a day" averages into an average week (7 days) or month (30.4 days; SwiftRoute works every day), and groups the date charts below by week (starting Monday) or calendar month. A chart says when its first or last week or month is only partly inside the chosen dates.</li>
+      <li>A drop that fails and succeeds later books its revenue on the original date. Office, hub and admin costs are spread across cities by delivery volume.</li>
+      <li><b>Rain day</b> means it rained in that city at some hour between 07:00 and 20:00. <b>Rain at arrival</b> is the hour the van arrived.</li>
+      <li>The data is SwiftRoute's synthetic dataset. Customer names, phone numbers, addresses and coordinates were left out of the files this page reads.</li>
+    </ul>
+  </details>
+  </section>
+</div>
+
+<script>
+dash.loader('deliveries', {
+  description: 'The file stores the column names once, each text value once in a lookup list, and each delivery as a list of values; this turns each list back into a row.',
+  fn: ({answer}) => {
+    const cols = answer.columns, dicts = answer.dicts || {};
+    const dc = cols.map((k) => dicts[k] || null);
+    const data = answer.data.map((a) => { const o = {}; for (let i = 0; i < cols.length; i++) { const v = a[i]; o[cols[i]] = dc[i] && v != null ? dc[i][v] : v; } return o; });
+    return {columns: cols, data, truncated: false, meta: answer.meta};
+  }
+});
+
+dash.loader('coord', {
+  description: 'The file stores the column names once, each text value once in a lookup list, and each task as a list of values; this turns each list back into a row.',
+  fn: ({answer}) => {
+    const cols = answer.columns, dicts = answer.dicts || {};
+    const dc = cols.map((k) => dicts[k] || null);
+    const data = answer.data.map((a) => { const o = {}; for (let i = 0; i < cols.length; i++) { const v = a[i]; o[cols[i]] = dc[i] && v != null ? dc[i][v] : v; } return o; });
+    return {columns: cols, data, truncated: false, meta: answer.meta};
+  }
+});
+
+dash.calc('kpis', {
+  title: 'Headline figures for the chosen cities and days',
+  description: 'Totals from the daily P&L and the avoidable cost ledger, over the City, From and To filters.',
+  inputs: ['pnl', 'waste'],
+  fn: (pnl, waste) => {
+    const p = dash.params();
+    const keep = (r) => (!p.city || r.city === p.city) && (!p.from || r.date >= p.from) && (!p.to || r.date <= p.to);
+    const P = pnl.filter(keep), W = waste.filter(keep);
+    const sum = (rs, f) => rs.reduce((a, r) => a + (Number(f(r)) || 0), 0);
+    const r2 = (v) => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
+    const days = new Set(P.map((r) => r.date)).size;
+    const g = p.grain === 'week' ? 7 : p.grain === 'month' ? 365.25 / 12 : 1;
+    const revenue = sum(P, (r) => r.revenue_gbp);
+    const cost = sum(P, (r) => r.total_cost_gbp);
+    const contribution = sum(P, (r) => r.contribution_gbp);
+    const attempted = sum(P, (r) => r.deliveries_attempted);
+    const completed = sum(P, (r) => r.deliveries_completed);
+    const avoidable = sum(W, (r) => r.cost_gbp);
+    return [{
+      days,
+      revenue: r2(revenue),
+      cost: r2(cost),
+      contribution: r2(contribution),
+      margin_pct: revenue ? r2(contribution / revenue * 100) : null,
+      completed,
+      first_time_pct: attempted ? r2(sum(P, (r) => r.first_time_success_pct * r.deliveries_attempted) / attempted) : null,
+      on_time_pct: completed ? r2(sum(P, (r) => r.on_time_pct * r.deliveries_completed) / completed) : null,
+      avoidable: r2(avoidable),
+      avoidable_vs_profit: contribution > 0 ? r2(avoidable / contribution) : null,
+      revenue_per_day: days ? r2(revenue / days) : null,
+      cost_per_day: days ? r2(cost / days) : null,
+      completed_per_day: days ? r2(completed / days) : null,
+      revenue_per_period: days ? r2(revenue / days * g) : null,
+      cost_per_period: days ? r2(cost / days * g) : null,
+      completed_per_period: days ? r2(completed / days * g) : null
+    }];
+  }
+});
+</script>
+
+<script>
+(function () {
+  const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const ORDER = {weekday: WD, floor_band: ['ground', '1-3', '4-6', '7+'], weight_band: ['0-5kg', '5-10kg', '10kg+'], address_quality: ['good', 'vague', 'wrong postcode'], day_status: ['complete', 'today (partial)']};
+  const NATURAL = new Set(['date', 'week', 'month', 'arrival_hour'].concat(Object.keys(ORDER)));
+  const grain = () => { const g = dash.params().grain; return g === 'week' || g === 'month' ? g : 'day'; };
+  const bucket = (d, g) => { if (!d || g === 'day') return d; if (g === 'month') return d.slice(0, 8) + '01'; const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return t.toISOString().slice(0, 10); };
+  const monFmt = d3.utcFormat('%b %Y');
+  const ok = (v) => v != null && isFinite(v);
+  const money = (v, dp) => { if (!ok(v)) return '—'; const s = '£' + d3.format(',.' + (dp || 0) + 'f')(Math.abs(v)); return v < 0 ? '−' + s : s; };
+  const F = {
+    gbp: (v) => money(v, 0), gbp2: (v) => money(v, 2),
+    pct: (v) => ok(v) ? d3.format('.1f')(v) + '%' : '—',
+    int: (v) => ok(v) ? d3.format(',.0f')(v) : '—',
+    dec1: (v) => ok(v) ? d3.format(',.1f')(v) : '—',
+    x: (v) => ok(v) ? d3.format('.2f')(v) + '×' : '—'
+  };
+  const axNum = (a) => a >= 1000 ? d3.format('.3~s')(a) : d3.format('.3~r')(a);
+  const AX = (fmt) => fmt.startsWith('gbp') ? (v) => (v < 0 ? '−£' : '£') + axNum(Math.abs(v)) : fmt === 'pct' ? (v) => (v < 0 ? '−' : '') + axNum(Math.abs(v)) + '%' : (v) => (v < 0 ? '−' : '') + axNum(Math.abs(v));
+  const colors = () => (dash.colors && dash.colors.length ? dash.colors : d3.schemeTableau10);
+  const col = (i) => { const c = colors(); return c[i % c.length]; };
+  const dateFmt = d3.utcFormat('%-d %b');
+  const dlab = (d) => dateFmt(new Date(d + 'T00:00:00Z'));
+  const lab = (k, v) => k === 'date' ? dlab(v) : k === 'week' ? 'w/c ' + dlab(v) : k === 'month' ? monFmt(new Date(v + 'T00:00:00Z')) : k === 'arrival_hour' ? String(v).padStart(2, '0') + ':00' : String(v);
+  window.SR_fmt = {F, dlab};
+  window.SR_draw = {drawChart: (...a) => drawChart(...a)};
+
+  const S = (k) => (rs) => d3.sum(rs, (r) => r[k]);
+  const MEAN = (k) => (rs) => { const a = rs.filter((r) => r[k] != null); return a.length ? d3.mean(a, (r) => r[k]) : null; };
+  const WAVG = (k, w) => (rs) => { const W = d3.sum(rs, (r) => r[w]); return W ? d3.sum(rs, (r) => r[k] * r[w]) / W : null; };
+  const RATE = (num, den) => (rs) => { const D = rs.filter(den); return D.length ? D.filter(num).length / D.length * 100 : null; };
+  const CNT = (p) => (rs) => p ? rs.filter(p).length : rs.length;
+  const DIV = (n, d) => (rs) => { const D = d3.sum(rs, d); return D ? d3.sum(rs, n) / D : null; };
+  const M = (k, label, fmt, f, add) => ({k, label, fmt, f, add: add !== false});
+
+  const DIMS = {date: 'Date (per Day / Week / Month)', week: 'Week starting', month: 'Month', weekday: 'Weekday', city: 'City', weather: 'Rain day', day_status: 'Day status', category: 'Cost category', driver_id: 'Driver', vehicle_type: 'Vehicle type', zone: 'Zone', service_type: 'Service', weight_band: 'Weight band', payment_mode: 'Payment', property_type: 'Property type', floor_band: 'Floor', address_quality: 'Address quality', status: 'Status', failure_reason: 'Failure reason', arrival_hour: 'Arrival hour', rain_at_arrival: 'Rain at arrival', on_time: 'On time'};
+  const DS = {
+    pnl: {label: 'Daily P&L', dims: ['date', 'weekday', 'city', 'weather', 'day_status'], m: [
+      M('revenue', 'Revenue', 'gbp', S('revenue_gbp')),
+      M('total_cost', 'Total cost', 'gbp', S('total_cost_gbp')),
+      M('contribution', 'Contribution (profit)', 'gbp', S('contribution_gbp')),
+      M('margin_pct', 'Margin %', 'pct', (rs) => { const v = DIV((r) => r.contribution_gbp, (r) => r.revenue_gbp)(rs); return v == null ? null : v * 100; }, false),
+      M('driver_pay', 'Driver pay', 'gbp', S('driver_pay_gbp')),
+      M('overtime', 'Overtime pay', 'gbp', S('of_which_overtime_gbp')),
+      M('office', 'Office staff cost', 'gbp', S('office_staff_gbp')),
+      M('vehicle', 'Vehicle cost', 'gbp', (rs) => d3.sum(rs, (r) => r.vehicle_running_gbp + r.vehicle_fixed_gbp)),
+      M('hub', 'Hub cost', 'gbp', S('hub_fixed_gbp')),
+      M('redelivery', 'Redelivery cost', 'gbp', S('redelivery_cost_gbp')),
+      M('sla', 'SLA credits', 'gbp', S('sla_credit_gbp')),
+      M('support', 'Support handling cost', 'gbp', S('support_handling_gbp')),
+      M('booked', 'Deliveries booked', 'int', S('deliveries_booked')),
+      M('completed', 'Deliveries completed', 'int', S('deliveries_completed')),
+      M('ftd', 'First-time delivery %', 'pct', WAVG('first_time_success_pct', 'deliveries_attempted'), false),
+      M('ontime', 'On-time %', 'pct', WAVG('on_time_pct', 'deliveries_completed'), false),
+      M('rev_per', 'Revenue per completed drop', 'gbp2', DIV((r) => r.revenue_gbp, (r) => r.deliveries_completed), false),
+      M('cost_per', 'Cost per completed drop', 'gbp2', DIV((r) => r.total_cost_gbp, (r) => r.deliveries_completed), false)
+    ]},
+    waste: {label: 'Avoidable cost', dims: ['category', 'date', 'weekday', 'city', 'weather'], m: [
+      M('cost', 'Avoidable cost', 'gbp', S('cost_gbp')),
+      M('units', 'Avoidable events', 'int', S('units'))
+    ]},
+    shifts: {label: 'Driver shifts', dims: ['driver_id', 'date', 'weekday', 'city', 'vehicle_type', 'weather'], m: [
+      M('ot_hours', 'Overtime hours', 'dec1', S('overtime_hours')),
+      M('hours', 'Hours worked', 'dec1', S('hours')),
+      M('avg_hours', 'Average shift length (h)', 'dec1', MEAN('hours'), false),
+      M('ot_pay', 'Overtime pay', 'gbp', S('overtime_pay_gbp')),
+      M('pay', 'Driver pay', 'gbp', S('total_pay_gbp')),
+      M('km', 'Km driven', 'int', S('km_driven')),
+      M('delivered', 'Stops delivered', 'int', S('stops_delivered')),
+      M('not_delivered', 'Stops not delivered', 'int', S('stops_not_delivered')),
+      M('stop_rate', 'Stops delivered %', 'pct', (rs) => { const v = DIV((r) => r.stops_delivered, (r) => r.stops_planned)(rs); return v == null ? null : v * 100; }, false),
+      M('shifts', 'Shifts', 'int', CNT())
+    ]},
+    deliveries: {label: 'Deliveries', dims: ['date', 'weekday', 'arrival_hour', 'city', 'zone', 'driver_id', 'service_type', 'weight_band', 'payment_mode', 'property_type', 'floor_band', 'address_quality', 'status', 'failure_reason', 'on_time', 'rain_at_arrival', 'weather'], m: [
+      M('count', 'Deliveries', 'int', CNT()),
+      M('delivered', 'Delivered', 'int', CNT((r) => r.status === 'delivered')),
+      M('failed_first', 'Failed first attempts', 'int', CNT((r) => r.failure_reason !== 'none')),
+      M('fail_rate', 'First-attempt failure %', 'pct', RATE((r) => r.failure_reason !== 'none', (r) => r.status !== 'out for delivery'), false),
+      M('ontime_rate', 'On-time %', 'pct', RATE((r) => r.on_time === 'yes', (r) => r.on_time === 'yes' || r.on_time === 'no'), false),
+      M('avg_vs_plan', 'Average minutes behind plan', 'dec1', MEAN('minutes_vs_plan'), false),
+      M('avg_late', 'Average minutes late (late drops)', 'dec1', (rs) => MEAN('minutes_late')(rs.filter((r) => r.on_time === 'no')), false),
+      M('avg_dwell', 'Average dwell minutes', 'dec1', MEAN('dwell_minutes'), false),
+      M('avg_travel', 'Average travel minutes per leg', 'dec1', MEAN('travel_minutes'), false),
+      M('revenue', 'Revenue', 'gbp', S('revenue_gbp')),
+      M('margin', 'Margin', 'gbp', S('margin_gbp')),
+      M('margin_per', 'Margin per drop', 'gbp2', MEAN('margin_gbp'), false),
+      M('sla', 'SLA credits', 'gbp', S('sla_credit_gbp')),
+      M('redelivery', 'Redelivery cost', 'gbp', S('redelivery_cost_gbp'))
+    ]}
+  };
+  const TYPES = [['bar', 'Bars'], ['stack', 'Stacked bars'], ['hbar', 'Horizontal bars'], ['line', 'Line'], ['area', 'Area'], ['donut', 'Donut'], ['table', 'Table']];
+  const SORTS = [['natural', 'Natural order'], ['desc', 'Highest first'], ['asc', 'Lowest first'], ['alpha', 'A to Z']];
+  const TOPS = [[0, 'All'], [5, 'Top 5'], [10, 'Top 10'], [15, 'Top 15']];
+
+  const PRESETS = [
+    {ds: 'pnl', m: 'contribution', x: 'date', split: 'city', type: 'stack', wide: true},
+    {ds: 'waste', m: 'cost', x: 'category', type: 'hbar', sort: 'desc'},
+    {ds: 'pnl', m: 'margin_pct', x: 'weekday', type: 'bar'},
+    {ds: 'deliveries', m: 'fail_rate', x: 'address_quality', split: 'weather', type: 'bar'},
+    {ds: 'deliveries', m: 'ontime_rate', x: 'date', split: 'city', type: 'line'},
+    {ds: 'deliveries', m: 'avg_vs_plan', x: 'arrival_hour', split: 'rain_at_arrival', type: 'line'},
+    {ds: 'deliveries', m: 'failed_first', x: 'failure_reason', type: 'donut'},
+    {ds: 'shifts', m: 'ot_hours', x: 'driver_id', type: 'bar', sort: 'desc'},
+    {ds: 'deliveries', m: 'avg_dwell', x: 'property_type', type: 'hbar', sort: 'desc'}
+  ];
+  const KEY = 'swiftroute-dash-charts-v1';
+  let seq = 0;
+  const norm = (c) => { const ds = DS[c.ds] ? c.ds : 'pnl'; const d = DS[ds]; const o = Object.assign({title: '', split: '', sort: 'natural', top: 0, wide: false, open: false, type: 'bar'}, c, {ds, id: 'c' + (++seq)}); if (!d.m.some((m) => m.k === o.m)) o.m = d.m[0].k; if (!d.dims.includes(o.x)) o.x = d.dims[0]; if (o.split && (!d.dims.includes(o.split) || o.split === o.x)) o.split = ''; return o; };
+  const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(s)) return s.map(norm); } catch (e) {} return PRESETS.map(norm); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state.map((c) => { const o = Object.assign({}, c); delete o.id; return o; }))); } catch (e) {} };
+  let state = load();
+
+  const filt = (rows) => { const p = dash.params(); return rows.filter((r) => (!p.city || r.city === p.city) && (!p.from || r.date >= p.from) && (!p.to || r.date <= p.to)); };
+  const sortKeys = (k, arr) => ORDER[k] ? arr.sort((a, b) => ORDER[k].indexOf(a) - ORDER[k].indexOf(b)) : k === 'arrival_hour' ? arr.sort((a, b) => +a - +b) : arr.sort(d3.ascending);
+  const autoTitle = (c) => { const m = DS[c.ds].m.find((x) => x.k === c.m); return m.label + ' by ' + (c.x === 'date' ? grain() : DIMS[c.x].toLowerCase()) + (c.split ? ', split by ' + DIMS[c.split].toLowerCase() : ''); };
+
+  function aggregate(c, rows) {
+    const m = DS[c.ds].m.find((x) => x.k === c.m), g = c.x === 'date' ? grain() : 'day', xk = g === 'day' ? c.x : g, sk = c.split && c.split !== c.x ? c.split : '';
+    const bk = new Map();
+    const xv = g === 'day' ? (r) => r[c.x] : (r) => { let b = bk.get(r.date); if (b === undefined) { b = bucket(r.date, g); bk.set(r.date, b); } return b; };
+    const valid = rows.filter((r) => xv(r) != null && xv(r) !== '' && (!sk || (r[sk] != null && r[sk] !== '')));
+    let dmin = '', dmax = '';
+    if (g !== 'day') for (const r of valid) { if (!dmin || r.date < dmin) dmin = r.date; if (!dmax || r.date > dmax) dmax = r.date; }
+    const byX = d3.group(valid, (r) => String(xv(r)));
+    let xs = [...byX.keys()];
+    const tot = new Map(xs.map((x) => [x, m.f(byX.get(x))]));
+    const ss = sk ? sortKeys(sk, [...new Set(valid.map((r) => String(r[sk])))]) : ['all'];
+    const cell = new Map();
+    for (const x of xs) {
+      if (!sk) { cell.set(x + '|all', tot.get(x)); continue; }
+      const gs = d3.group(byX.get(x), (r) => String(r[sk]));
+      for (const s of ss) { const g = gs.get(s); cell.set(x + '|' + s, g ? m.f(g) : null); }
+    }
+    xs = xs.filter((x) => { const t = tot.get(x); return ok(t) && !(m.add && t === 0 && !NATURAL.has(xk)); });
+    const s = c.sort || 'natural';
+    if (s === 'desc') xs.sort((a, b) => d3.descending(tot.get(a), tot.get(b)));
+    else if (s === 'asc') xs.sort((a, b) => d3.ascending(tot.get(a), tot.get(b)));
+    else if (s === 'alpha') xs.sort(d3.ascending);
+    else if (NATURAL.has(xk)) sortKeys(xk, xs); else xs.sort((a, b) => d3.descending(tot.get(a), tot.get(b)));
+    if (+c.top > 0) xs = xs.slice(0, +c.top);
+    return {m, xk, sk, xs, ss, tot, v: (x, s2) => cell.get(x + '|' + s2), dmin, dmax, xlabel: g === 'week' ? 'Week starting' : g === 'month' ? 'Month' : undefined};
+  }
+
+  function partialNote(A) {
+    if ((A.xk !== 'week' && A.xk !== 'month') || !A.xs.length || !A.dmin) return '';
+    const DAY = 864e5, D = (s) => Date.parse(s + 'T00:00:00Z');
+    const end = (k) => { if (A.xk === 'week') return D(k) + 6 * DAY; const t = new Date(D(k)); t.setUTCMonth(t.getUTCMonth() + 1); return t.getTime() - DAY; };
+    const ks = [...A.xs].sort(), out = [];
+    for (const k of new Set([ks[0], ks[ks.length - 1]])) {
+      const full = Math.round((end(k) - D(k)) / DAY) + 1;
+      const n = Math.round((Math.min(end(k), D(A.dmax)) - Math.max(D(k), D(A.dmin))) / DAY) + 1;
+      if (n < full) out.push(lab(A.xk, k) + ' has ' + n + ' of its ' + full + ' days');
+    }
+    return out.length ? 'Part ' + A.xk + (out.length > 1 ? 's' : '') + ' in the chosen dates: ' + out.join('; ') + '. Totals there cover fewer days.' : '';
+  }
+
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const slab = (A, s) => s === 'all' ? A.m.label : lab(A.sk, s);
+  function measure(svg, texts) { let w = 0; const g = svg.append('g'); for (const t of texts) { const n = g.append('text').attr('class', 'sr-measure').text(t).node(); w = Math.max(w, n.getComputedTextLength()); } g.remove(); return w; }
+  function tipShow(tip, box, ev, head, lines) {
+    tip.replaceChildren(mk('div', 'sr-tip-h', head));
+    for (const [c, l, v] of lines) { const r = mk('div'); if (c) { const sw = mk('span', 'sr-sw'); sw.style.backgroundColor = c; r.append(sw); } r.append(l + ': '); r.append(mk('b', null, v)); tip.append(r); }
+    tip.hidden = false;
+    const [px, py] = d3.pointer(ev, box); const tw = tip.offsetWidth; let left = px + 14; if (left + tw > box.clientWidth) left = Math.max(0, px - tw - 14);
+    tip.style.left = left + 'px'; tip.style.top = Math.max(0, py - 12) + 'px';
+  }
+
+  function drawChart(box, c, A, title) {
+    box.replaceChildren();
+    const m = A.m, fmt = F[m.fmt], ax = AX(m.fmt);
+    if (!A.xs.length) { box.append(mk('p', 'sr-note', 'No data for these filters.')); return; }
+    let type = c.type; const notes = [];
+    if (type === 'donut' && !m.add) { notes.push('A donut needs parts of a total, and this metric is a rate or an average, so it shows as bars.'); type = 'hbar'; }
+    else if (type === 'donut' && A.sk) notes.push('A donut shows one series, so the split is left out.');
+    if (type === 'stack' && !m.add && A.sk) { notes.push('Rates and averages don’t add up, so the bars stand side by side.'); type = 'bar'; }
+    if (type === 'area' && !m.add && A.sk) notes.push('Rates and averages don’t add up, so the areas overlap rather than stack.');
+    const multi = A.ss.length > 1 && type !== 'donut';
+    if (multi && type !== 'table') { const lg = mk('div', 'sr-legend'); A.ss.forEach((s, i) => { const it = mk('span'); const sw = mk('span', 'sr-sw'); sw.style.backgroundColor = col(i); it.append(sw, slab(A, s)); lg.append(it); }); box.append(lg); }
+    const tip = mk('div', 'sr-tip'); tip.hidden = true;
+    if (type === 'table') drawTable(box, A, fmt, multi);
+    else if (type === 'donut') drawDonut(box, A, fmt, tip, title);
+    else if (type === 'hbar') drawH(box, A, fmt, ax, tip, multi, title);
+    else drawV(box, A, type, fmt, ax, tip, multi, title);
+    for (const n of notes) box.append(mk('p', 'sr-note', n));
+    box.append(tip);
+    box.onmouseleave = () => { tip.hidden = true; };
+  }
+
+  function drawV(box, A, type, fmt, ax, tip, multi, title) {
+    const W = Math.max(240, box.clientWidth), n = A.xs.length;
+    const stacked = (type === 'stack' || type === 'area') && A.m.add && multi;
+    let lo = Infinity, hi = -Infinity;
+    for (const x of A.xs) {
+      if (stacked) { let p = 0, q = 0; for (const s of A.ss) { const v = A.v(x, s) || 0; if (v > 0) p += v; else q += v; } lo = Math.min(lo, q); hi = Math.max(hi, p); }
+      else for (const s of A.ss) { const v = A.v(x, s); if (ok(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+    }
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    let dom = type === 'line' ? [lo, hi] : [Math.min(0, lo), Math.max(0, hi)];
+    if (dom[0] === dom[1]) dom = [dom[0] - 1, dom[1] + 1];
+    if (type === 'line') { const pad = (dom[1] - dom[0]) * 0.08; dom = [dom[0] - pad, dom[1] + pad]; if (lo >= 0 && dom[0] < 0) dom[0] = 0; }
+    const svg = d3.select(box).append('svg').attr('role', 'img').attr('aria-label', title).attr('width', W);
+    const y = d3.scaleLinear().domain(dom).nice();
+    const ml = measure(svg, y.ticks(5).map(ax)) + 12, mr = 12, mt = 14;
+    const labels = A.xs.map((x) => lab(A.xk, x)); const lw = measure(svg, labels);
+    const per = (W - ml - mr) / n; let every = 1, rot = false;
+    if (lw + 8 > per) { if (A.xk === 'date' || A.xk === 'week' || A.xk === 'month' || A.xk === 'arrival_hour') every = Math.ceil((lw + 8) / per); else rot = true; }
+    const mb = rot ? Math.min(120, lw * 0.72 + 18) : 26;
+    const H = 250 + (rot ? mb - 26 : 0);
+    svg.attr('height', H);
+    y.range([H - mb, mt]);
+    const x = d3.scaleBand(A.xs, [ml, W - mr]).paddingInner(type === 'bar' || type === 'stack' ? 0.22 : 0).paddingOuter(type === 'bar' || type === 'stack' ? 0.12 : 0);
+    const cx = (k) => x(k) + x.bandwidth() / 2;
+    svg.append('g').attr('class', 'sr-grid-y').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(ax).tickSize(-(W - ml - mr)).tickPadding(6));
+    const gx = svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((d, i) => i % every ? '' : lab(A.xk, d)));
+    if (rot) gx.selectAll('text').attr('text-anchor', 'end').attr('transform', 'rotate(-40)').attr('dx', '-0.5em').attr('dy', '0.3em');
+    if (dom[0] < 0) svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    const allLines = (k) => A.ss.map((s, i) => [multi ? col(i) : null, slab(A, s), fmt(A.v(k, s))]);
+    const g = svg.append('g');
+    if (type === 'bar' || (type === 'stack' && !stacked)) {
+      const x1 = d3.scaleBand(A.ss, [0, x.bandwidth()]).padding(multi ? 0.08 : 0);
+      A.xs.forEach((k) => A.ss.forEach((s, i) => { const v = A.v(k, s); if (!ok(v)) return;
+        g.append('rect').attr('x', x(k) + x1(s)).attr('width', x1.bandwidth()).attr('y', y(Math.max(v, 0))).attr('height', Math.max(1, Math.abs(y(v) - y(0)))).attr('rx', 2).style('fill', col(i))
+          .on('mousemove', (ev) => tipShow(tip, box, ev, lab(A.xk, k), [[multi ? col(i) : null, slab(A, s), fmt(v)]]));
+        if (!multi && n <= 16 && x.bandwidth() >= 34) g.append('text').attr('class', 'sr-val').attr('x', cx(k)).attr('y', v >= 0 ? y(v) - 4 : y(v) + 12).attr('text-anchor', 'middle').text(fmt(v));
+      }));
+    } else if (type === 'stack') {
+      const data = A.xs.map((k) => { const o = {x: k}; A.ss.forEach((s) => { o[s] = A.v(k, s) || 0; }); return o; });
+      d3.stack().keys(A.ss).offset(d3.stackOffsetDiverging)(data).forEach((layer, i) => layer.forEach((seg) => {
+        g.append('rect').attr('x', x(seg.data.x)).attr('width', x.bandwidth()).attr('y', y(seg[1])).attr('height', Math.max(0, y(seg[0]) - y(seg[1]))).style('fill', col(i))
+          .on('mousemove', (ev) => { const k = seg.data.x; tipShow(tip, box, ev, lab(A.xk, k), allLines(k).concat([[null, 'Total', fmt(A.tot.get(k))]])); });
+      }));
+    } else {
+      if (stacked) {
+        const data = A.xs.map((k) => { const o = {x: k}; A.ss.forEach((s) => { o[s] = A.v(k, s) || 0; }); return o; });
+        d3.stack().keys(A.ss).offset(d3.stackOffsetDiverging)(data).forEach((layer, i) => {
+          g.append('path').datum(layer).attr('d', d3.area().x((d) => cx(d.data.x)).y0((d) => y(d[0])).y1((d) => y(d[1]))).style('fill', col(i)).style('opacity', 0.8);
+        });
+      } else {
+        A.ss.forEach((s, i) => {
+          const pts = A.xs.map((k) => [k, A.v(k, s)]);
+          if (type === 'area') g.append('path').datum(pts).attr('d', d3.area().defined((d) => ok(d[1])).x((d) => cx(d[0])).y0(y(Math.max(0, dom[0]))).y1((d) => y(d[1]))).style('fill', col(i)).style('opacity', multi ? 0.2 : 0.35);
+          g.append('path').datum(pts).attr('d', d3.line().defined((d) => ok(d[1])).x((d) => cx(d[0])).y((d) => y(d[1]))).style('fill', 'none').style('stroke', col(i)).style('stroke-width', 2);
+          if (n <= 40) pts.forEach((d) => { if (ok(d[1])) g.append('circle').attr('cx', cx(d[0])).attr('cy', y(d[1])).attr('r', 3).style('fill', col(i)); });
+          if (!multi && n <= 12 && x.bandwidth() >= 40) pts.forEach((d) => { if (ok(d[1])) g.append('text').attr('class', 'sr-val').attr('x', cx(d[0])).attr('y', y(d[1]) - 8).attr('text-anchor', 'middle').text(fmt(d[1])); });
+        });
+      }
+      const guide = svg.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+      A.xs.forEach((k) => svg.append('rect').attr('x', x(k)).attr('width', Math.max(1, x.step())).attr('y', mt).attr('height', H - mb - mt).style('fill', 'transparent')
+        .on('mousemove', (ev) => { guide.attr('x1', cx(k)).attr('x2', cx(k)).style('display', null); tipShow(tip, box, ev, lab(A.xk, k), allLines(k).concat(stacked ? [[null, 'Total', fmt(A.tot.get(k))]] : [])); })
+        .on('mouseleave', () => guide.style('display', 'none')));
+    }
+  }
+
+  function drawH(box, A, fmt, ax, tip, multi, title) {
+    const W = Math.max(240, box.clientWidth), n = A.xs.length, k = multi ? A.ss.length : 1;
+    const rowH = Math.max(26, k * 12 + 12), H = n * rowH + 34;
+    const svg = d3.select(box).append('svg').attr('role', 'img').attr('aria-label', title).attr('width', W).attr('height', H);
+    const short = (t) => t.length > 34 ? t.slice(0, 33) + '…' : t;
+    const labels = A.xs.map((x) => short(lab(A.xk, x)));
+    const ml = Math.min(measure(svg, labels) + 12, W * 0.42);
+    let lo = 0, hi = 0; A.xs.forEach((x) => A.ss.forEach((s) => { const v = A.v(x, s); if (ok(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+    if (lo === hi) hi = 1;
+    const mr = multi ? 16 : Math.min(80, measure(svg, A.xs.map((x) => fmt(A.tot.get(x)))) + 14);
+    const xs = d3.scaleLinear([lo, hi], [ml, W - mr]).nice();
+    const y = d3.scaleBand(A.xs, [6, H - 26]).padding(0.2);
+    const y1 = d3.scaleBand(A.ss, [0, y.bandwidth()]).padding(multi ? 0.06 : 0);
+    svg.append('g').attr('class', 'sr-grid-x').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(xs).ticks(Math.max(2, Math.floor((W - ml - mr) / 80))).tickFormat(ax).tickSize(-(H - 32)).tickPadding(6));
+    svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).tickSize(0).tickPadding(6).tickFormat((d) => short(lab(A.xk, d)))).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    A.xs.forEach((key) => A.ss.forEach((s, i) => { const v = A.v(key, s); if (!ok(v)) return;
+      svg.append('rect').attr('y', y(key) + y1(s)).attr('height', y1.bandwidth()).attr('x', xs(Math.min(0, v))).attr('width', Math.max(1, Math.abs(xs(v) - xs(0)))).attr('rx', 2).style('fill', col(i))
+        .on('mousemove', (ev) => tipShow(tip, box, ev, lab(A.xk, key), [[multi ? col(i) : null, slab(A, s), fmt(v)]]));
+      if (!multi) svg.append('text').attr('class', 'sr-val').attr('x', xs(Math.max(0, v)) + 5).attr('y', y(key) + y.bandwidth() / 2).attr('dy', '0.35em').text(fmt(v));
+    }));
+  }
+
+  function drawDonut(box, A, fmt, tip, title) {
+    const items = A.xs.map((k) => ({k, v: A.tot.get(k)})).filter((d) => d.v > 0);
+    const total = d3.sum(items, (d) => d.v);
+    const wrap = mk('div', 'sr-donut'); box.append(wrap);
+    const size = Math.min(240, Math.max(160, box.clientWidth * 0.45)), R = size / 2 - 4;
+    const svg = d3.select(wrap).append('svg').attr('role', 'img').attr('aria-label', title).attr('width', size).attr('height', size);
+    const g = svg.append('g').attr('transform', `translate(${size / 2},${size / 2})`);
+    const arcs = d3.pie().sort(null).value((d) => d.v)(items);
+    arcs.forEach((a, i) => g.append('path').attr('d', d3.arc().innerRadius(R * 0.6).outerRadius(R).padAngle(0.01)(a)).style('fill', col(i))
+      .on('mousemove', (ev) => tipShow(tip, box, ev, lab(A.xk, a.data.k), [[col(i), A.m.label, fmt(a.data.v)], [null, 'Share', d3.format('.1%')(a.data.v / total)]])));
+    g.append('text').attr('class', 'sr-val').attr('text-anchor', 'middle').attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-heading)').text(fmt(total));
+    const list = mk('div', 'sr-dlist'); wrap.append(list);
+    items.forEach((d, i) => { const r = mk('div'); const sw = mk('span', 'sr-sw'); sw.style.backgroundColor = col(i); r.append(sw, mk('span', 'sr-dl', lab(A.xk, d.k)), mk('b', null, fmt(d.v)), mk('span', 'sr-dl', d3.format('.0%')(d.v / total))); r.lastChild.style.flex = '0 0 36px'; r.lastChild.style.textAlign = 'right'; list.append(r); });
+  }
+
+  function drawTable(box, A, fmt, multi) {
+    const w = mk('div', 'sr-tablewrap'), t = mk('table', 'sr-table'), th = mk('thead'), hr = mk('tr');
+    hr.append(mk('th', null, A.xlabel || DIMS[A.xk]));
+    A.ss.forEach((s) => hr.append(mk('th', null, slab(A, s))));
+    if (multi) hr.append(mk('th', null, 'All'));
+    th.append(hr); t.append(th);
+    const tb = mk('tbody');
+    A.xs.forEach((k) => { const r = mk('tr'); r.append(mk('td', null, lab(A.xk, k))); A.ss.forEach((s) => r.append(mk('td', null, fmt(A.v(k, s))))); if (multi) r.append(mk('td', null, fmt(A.tot.get(k)))); tb.append(r); });
+    t.append(tb); w.append(t); box.append(w);
+  }
+
+  function selectCtl(label, opts, value, on) {
+    const f = mk('label', 'sr-field', label); const s = mk('select', 'dash-select');
+    opts.forEach(([v, t]) => s.append(new Option(t, v)));
+    s.value = String(value); s.addEventListener('change', () => on(s.value)); f.append(s); return f;
+  }
+  const change = (c, patch) => { Object.assign(c, patch); const n = norm(c); Object.assign(c, n, {id: c.id}); save(); dash.draw('charts'); };
+
+  function card(c, i, DATA) {
+    const d = DS[c.ds], art = mk('article', 'sr-card' + (c.wide ? ' sr-wide' : '')); art.id = 'chart-' + (i + 1);
+    const head = mk('div', 'sr-card-head'), hl = mk('div');
+    const h = mk('h3', 'sr-card-title', c.title || autoTitle(c));
+    const p = dash.params();
+    hl.append(h, mk('div', 'sr-card-meta', d.label + ' · ' + (p.city || 'all cities') + ' · ' + (p.from ? dlab(p.from) : '') + '–' + (p.to ? dlab(p.to) : '')));
+    const acts = mk('div', 'sr-actions');
+    const btn = (t, label, on, cls) => { const b = mk('button', 'sr-btn' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.addEventListener('click', on); acts.append(b); };
+    btn(c.open ? 'Done' : 'Edit', c.open ? 'Close chart settings' : 'Edit chart', () => change(c, {open: !c.open}), c.open ? 'sr-on' : '');
+    btn(c.wide ? 'Narrow' : 'Wide', c.wide ? 'Make half width' : 'Make full width', () => change(c, {wide: !c.wide}));
+    btn('←', 'Move earlier', () => { if (i > 0) { state.splice(i - 1, 0, state.splice(i, 1)[0]); save(); dash.draw('charts'); } });
+    btn('→', 'Move later', () => { if (i < state.length - 1) { state.splice(i + 1, 0, state.splice(i, 1)[0]); save(); dash.draw('charts'); } });
+    btn('Copy', 'Duplicate chart', () => { const o = Object.assign({}, c); delete o.id; state.splice(i + 1, 0, norm(o)); save(); dash.draw('charts'); });
+    btn('✕', 'Remove chart', () => { state.splice(i, 1); save(); dash.draw('charts'); });
+    head.append(hl, acts); art.append(head);
+    if (c.open) {
+      const ctl = mk('div', 'sr-ctrls');
+      const tf = mk('label', 'sr-field', 'Title'); const ti = mk('input', 'sr-input'); ti.placeholder = autoTitle(c); ti.value = c.title || '';
+      ti.addEventListener('input', () => { c.title = ti.value; h.textContent = c.title || autoTitle(c); save(); }); tf.append(ti); ctl.append(tf);
+      ctl.append(selectCtl('Data', Object.keys(DS).map((k) => [k, DS[k].label]), c.ds, (v) => change(c, {ds: v, m: DS[v].m[0].k, x: DS[v].dims[0], split: ''})));
+      ctl.append(selectCtl('Metric', d.m.map((m) => [m.k, m.label]), c.m, (v) => change(c, {m: v})));
+      ctl.append(selectCtl('Group by', d.dims.map((k) => [k, DIMS[k]]), c.x, (v) => change(c, {x: v, split: c.split === v ? '' : c.split})));
+      ctl.append(selectCtl('Split by', [['', 'No split']].concat(d.dims.filter((k) => k !== c.x).map((k) => [k, DIMS[k]])), c.split, (v) => change(c, {split: v})));
+      ctl.append(selectCtl('Chart type', TYPES, c.type, (v) => change(c, {type: v})));
+      ctl.append(selectCtl('Sort', SORTS, c.sort, (v) => change(c, {sort: v})));
+      ctl.append(selectCtl('Show', TOPS, c.top, (v) => change(c, {top: +v})));
+      art.append(ctl);
+    }
+    const box = mk('div', 'sr-chart'); box.setAttribute('data-source', c.ds); art.append(box);
+    return {art, box};
+  }
+
+  dash.draw('charts', (el) => {
+    const DATA = {};
+    for (const k of new Set(state.map((c) => c.ds))) DATA[k] = dash.data(k);
+    const built = state.map((c, i) => Object.assign(card(c, i, DATA), {c}));
+    if (!built.length) { const e = mk('div', 'sr-empty sr-card sr-wide', 'No charts yet. Press + Add chart to make one, or Reset charts to bring back the starting set.'); el.replaceChildren(e); return; }
+    el.replaceChildren(...built.map((b) => b.art));
+    for (const {c, box} of built) {
+      const d = DATA[c.ds];
+      if (d.status === 'loading') { box.append(mk('p', 'sr-note', 'Loading…')); continue; }
+      if (d.status === 'error' || d.status === 'missing') { box.append(mk('p', 'sr-note', 'This chart’s data didn’t load.')); continue; }
+      if (d.status !== 'ok') { box.append(mk('p', 'sr-note', 'Waiting for access to this data.')); continue; }
+      try { const A = aggregate(c, filt(d.data)); drawChart(box, c, A, c.title || autoTitle(c)); const pn = partialNote(A); if (pn) box.append(mk('p', 'sr-note', pn)); }
+      catch (e) { box.replaceChildren(mk('p', 'sr-note', 'This chart couldn’t be drawn with these settings.')); }
+    }
+  });
+
+  document.querySelectorAll('#add-chart').forEach((b) => b.addEventListener('click', () => { state.push(norm({ds: 'deliveries', m: 'count', x: 'city', type: 'bar', open: true})); save(); dash.draw('charts'); }));
+  document.querySelectorAll('#reset-charts').forEach((b) => b.addEventListener('click', () => { state = PRESETS.map(norm); save(); dash.draw('charts'); }));
+})();
+</script>
+
+<script>
+(function () {
+  const {F, dlab} = window.SR_fmt;
+  const K = (name, field, f) => dash.draw(name, (el) => {
+    const k = dash.data('kpis'); const r = k.status === 'ok' && k.data && k.data[0];
+    if (k.status !== 'loading') el.classList.remove('dash-skeleton');
+    el.textContent = r ? f(r[field]) : '—';
+  });
+  K('k-rev', 'revenue', F.gbp); K('k-rev-day', 'revenue_per_period', F.gbp);
+  const GR = {day: ['a day', 'day'], week: ['a week', 'week'], month: ['a month', 'month']};
+  const gr = () => GR[dash.params().grain] || GR.day;
+  dash.draw('g-a', (el) => { el.textContent = gr()[0]; });
+  dash.draw('g-unit', (el) => { el.textContent = gr()[1]; });
+  const DAY = 864e5, iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const quick = (n) => {
+    const d = dash.data('pnl'); if (d.status !== 'ok') return null;
+    const all = [...new Set(d.data.filter((r) => r.day_status === 'complete').map((r) => r.date))].sort();
+    if (!all.length) return null;
+    const last = all[all.length - 1];
+    const from = n === 'all' ? all[0] : iso(Math.max(Date.parse(all[0] + 'T00:00:00Z'), Date.parse(last + 'T00:00:00Z') - (+n - 1) * DAY));
+    return {from, to: last};
+  };
+  document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => { const r = quick(b.getAttribute('data-range')); if (r) dash.setParams(r); }));
+  document.querySelectorAll('[data-grain]').forEach((b) => b.addEventListener('click', () => dash.setParams({grain: b.getAttribute('data-grain')})));
+  dash.onData(() => {
+    const p = dash.params(), g = GR[p.grain] ? p.grain : 'day';
+    document.querySelectorAll('[data-grain]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-grain') === g)));
+    document.querySelectorAll('[data-range]').forEach((b) => { const r = quick(b.getAttribute('data-range')); b.setAttribute('aria-pressed', String(!!r && r.from === p.from && r.to === p.to)); });
+  });
+  K('k-contrib', 'contribution', F.gbp); K('k-margin', 'margin_pct', F.pct);
+  K('k-waste', 'avoidable', F.gbp); K('k-ratio', 'avoidable_vs_profit', F.x);
+  K('k-ftd', 'first_time_pct', F.pct); K('k-ontime', 'on_time_pct', F.pct);
+  K('k-done', 'completed', F.int); K('k-done-day', 'completed_per_period', F.int);
+  dash.draw('scope', (el) => { const c = dash.params().city; el.textContent = c ? c : 'all three cities'; });
+  dash.draw('range', (el) => { const p = dash.params(); el.textContent = (p.from ? dlab(p.from) : 'the start') + ' to ' + (p.to ? dlab(p.to) : 'today'); });
+
+  const dateSel = (name, param) => dash.draw(name, (sel) => {
+    const d = dash.data('pnl');
+    const st = new Map(d.status === 'ok' ? d.data.map((r) => [r.date, r.day_status]) : []);
+    const dates = [...st.keys()].sort();
+    const wd = (dt) => new Date(dt + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', timeZone: 'UTC'});
+    sel.replaceChildren(...dates.map((dt) => new Option(dlab(dt) + ' (' + wd(dt) + ')' + (st.get(dt) === 'complete' ? '' : ' · today, partial'), dt)));
+    sel.value = dash.params()[param] || '';
+    sel.onchange = () => { const p = dash.params(), v = sel.value, o = {[param]: v};
+      if (param === 'from' && p.to && v > p.to) o.to = v;
+      if (param === 'to' && p.from && v < p.from) o.from = v;
+      dash.setParams(o); };
+  });
+  dateSel('f-from', 'from'); dateSel('f-to', 'to');
+
+  document.querySelectorAll('#f-city').forEach((s) => s.addEventListener('change', () => dash.setParams({city: s.value})));
+  document.querySelectorAll('#f-reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+  dash.onData(() => {
+    document.querySelectorAll('#f-city').forEach((s) => { if (document.activeElement !== s) s.value = dash.params().city || ''; });
+    const k = dash.data('kpis'); const loss = k.status === 'ok' && k.data && k.data[0] && k.data[0].contribution <= 0;
+    document.querySelectorAll('[data-variant]').forEach((e) => { e.hidden = (e.getAttribute('data-variant') === 'neg') !== !!loss; });
+  });
+})();
+</script>
+
+
+<script src="money.js"></script>
+
+</main></body></html>

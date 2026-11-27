@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftRoute Logistics: the operating picture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{
+  --ink:#16202E;
+  --ink-soft:#223047;
+  --paper:#F7F5F0;
+  --paper-dim:#EDE9E1;
+  --amber:#E07A3F;
+  --teal:#3E7C8C;
+  --on-light:#55606E;
+  --on-dark:#AFBECD;
+  --rule:#D6D0C6;
+  --rule-dark:#33425A;
+}
+section{
+  padding:128px;
+  font-family:'Inter',Arial,sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  font-size:28px;
+  line-height:1.45;
+}
+section.dark{ background:var(--ink); color:var(--paper); }
+section.dim{ background:var(--paper-dim); }
+section.accent{ background:var(--amber); color:var(--ink); }
+section.footed{ padding:128px 128px 160px; }
+
+h1,h2,h3{ font-family:'Space Grotesk','Trebuchet MS',sans-serif; margin:0; font-weight:600; }
+h1{ font-size:112px; line-height:1.04; letter-spacing:-0.02em; }
+h2{ font-size:64px; line-height:1.1; letter-spacing:-0.01em; }
+h3{ font-size:28px; line-height:1.25; font-weight:600; }
+p{ margin:0; }
+
+.eyebrow{
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+  font-size:24px; font-weight:500; letter-spacing:0.16em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:28px;
+}
+.dark .eyebrow{ color:var(--amber); }
+.lede{ font-size:40px; line-height:1.35; color:var(--on-light); max-width:1280px; }
+.dark .lede{ color:var(--on-dark); }
+.note{ font-size:24px; color:var(--on-light); }
+.dark .note{ color:var(--on-dark); }
+.hr{ height:1px; background:var(--rule); border:0; margin:40px 0; }
+.dark .hr{ background:var(--rule-dark); }
+
+.footer{
+  position:absolute; left:128px; right:128px; bottom:64px;
+  display:flex; justify-content:space-between;
+  font-size:24px; color:var(--on-light);
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+}
+.dark .footer{ color:var(--on-dark); }
+
+.statrow{ display:flex; gap:40px; margin-top:56px; }
+.stat{ flex:1; border-top:3px solid var(--ink); padding-top:24px; }
+.dark .stat{ border-top-color:var(--amber); }
+.stat .num{
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+  font-size:88px; line-height:1; font-weight:600; letter-spacing:-0.02em;
+}
+.stat .lbl{ font-size:24px; color:var(--on-light); margin-top:16px; }
+.dark .stat .lbl{ color:var(--on-dark); }
+
+.bars{ display:flex; flex-direction:column; gap:20px; margin-top:48px; }
+.bar{ display:flex; align-items:center; gap:24px; }
+.bar .name{ width:420px; font-size:28px; }
+.bar .track{ flex:1; height:44px; background:var(--paper-dim); position:relative; }
+.dark .bar .track{ background:var(--ink-soft); }
+.bar .fill{ height:44px; background:var(--teal); }
+.bar .fill.hot{ background:var(--amber); }
+.bar .val{
+  width:200px; text-align:right;
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+  font-size:28px; font-weight:600;
+}
+
+table{ width:100%; border-collapse:collapse; margin-top:40px; font-size:28px; }
+th{
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+  font-size:24px; font-weight:600; text-align:left;
+  padding:0 24px 16px 0; border-bottom:2px solid var(--ink);
+  color:var(--on-light); letter-spacing:0.04em; text-transform:uppercase;
+}
+td{ padding:20px 24px 20px 0; border-bottom:1px solid var(--rule); }
+td.n{ text-align:right; font-family:'Space Grotesk','Trebuchet MS',sans-serif; font-weight:600; }
+.dark th{ border-bottom-color:var(--amber); color:var(--on-dark); }
+.dark td{ border-bottom-color:var(--rule-dark); }
+
+.cards{ display:flex; gap:32px; margin-top:52px; }
+.card{
+  flex:1; background:var(--paper-dim); padding:40px;
+  border-left:6px solid var(--teal);
+}
+.dark .card{ background:var(--ink-soft); border-left-color:var(--amber); }
+.card .big{
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+  font-size:64px; line-height:1; font-weight:600; margin-bottom:20px;
+}
+.card .txt{ font-size:24px; color:var(--on-light); }
+.dark .card .txt{ color:var(--on-dark); }
+
+.timeline{ display:flex; margin-top:72px; align-items:stretch; }
+.tl{ flex:1; padding-right:28px; border-top:3px solid var(--rule); padding-top:28px; }
+.tl.hot{ border-top-color:var(--amber); }
+.tl .t{
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif;
+  font-size:40px; font-weight:600; margin-bottom:12px;
+}
+.tl .d{ font-size:24px; color:var(--on-light); }
+
+.stack{ display:flex; height:120px; margin-top:56px; }
+.seg{ display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:600;
+  font-family:'Space Grotesk','Trebuchet MS',sans-serif; color:var(--paper); }
+.legend{ display:flex; flex-wrap:wrap; gap:20px 40px; margin-top:36px; }
+.key{ display:flex; align-items:center; gap:12px; font-size:24px; color:var(--on-light); }
+.swatch{ width:24px; height:24px; }
+
+html,body{margin:0;height:100%;background:#0d131c;overflow:hidden;font-family:Inter,Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;box-sizing:border-box;overflow:hidden;display:none}
+#stage>section.on{display:block}
+#stage>section>aside{display:none}
+#notes{position:fixed;left:0;right:0;bottom:44px;max-height:30vh;overflow:auto;background:#fff;color:#16202E;padding:16px 24px;font-size:15px;line-height:1.5;display:none;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
+body.shownotes #notes{display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;gap:12px;align-items:center;justify-content:center;color:#AFBECD;font-size:14px}
+#bar button,#bar a{font:inherit;color:#F7F5F0;background:#223047;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none}
+</style></head><body>
+<div id="stage">
+<section id="cover" class="dark footed">
+  <p class="eyebrow">Operating picture · 26 November 2026</p>
+  <h1>SwiftRoute<br>Logistics</h1>
+  <hr class="hr">
+  <p class="lede">A parcel carrier running three cities on fifteen people, about 500 deliveries a day, and almost no technology. This is what six months of its own numbers say about how it currently works.</p>
+  <div class="footer">
+    <span>Problem framing only</span>
+    <span>Synthetic data · 1 June to 26 Nov 2026</span>
+  </div>
+  <aside>Framing deck. No solution in here by design. Everything quoted comes from a six month synthetic dataset covering 67,961 deliveries, 1,658 driver shifts and 27,004 logged dispatcher actions. Numbers reconcile against each other because they come from one simulation.</aside>
+</section>
+<section id="shape" class="footed" data-transition="fade">
+  <p class="eyebrow">The company</p>
+  <h2>Three cities, fifteen people, eleven vehicles</h2>
+  <div class="statrow">
+    <div class="stat"><p class="num">~500</p><p class="lbl">deliveries a day (497 booked on 26 Nov), up from 336 a day in June</p></div>
+    <div class="stat"><p class="num">10</p><p class="lbl">drivers, one van each. Seven of them in June</p></div>
+    <div class="stat"><p class="num">5</p><p class="lbl">office staff: 3 dispatchers, 1 ops manager, 1 support agent</p></div>
+    <div class="stat"><p class="num">1</p><p class="lbl">spare van, kept at the Manchester hub</p></div>
+  </div>
+  <table>
+    <tr><th>Hub</th><th style="text-align:right">Drivers</th><th style="text-align:right">Deliveries, 26 Nov</th><th style="text-align:right">Share</th><th style="text-align:right">Dispatchers</th></tr>
+    <tr><td>Manchester</td><td class="n">4</td><td class="n">199</td><td class="n">40%</td><td class="n">1</td></tr>
+    <tr><td>Leeds</td><td class="n">3</td><td class="n">169</td><td class="n">34%</td><td class="n">1</td></tr>
+    <tr><td>Birmingham</td><td class="n">3</td><td class="n">129</td><td class="n">26%</td><td class="n">1</td></tr>
+  </table>
+  <div class="footer">
+    <span>79% standard, 21% express · 18% cash on delivery</span>
+    <span>2</span>
+  </div>
+  <aside>Fifteen people. Ten on the road, five in the office. Three drivers were hired between August and October as volume grew. The number of dispatchers has not changed since June, and each city has exactly one, which matters later.</aside>
+</section>
+<section id="day" class="dim footed" data-transition="fade">
+  <p class="eyebrow">How a day runs</p>
+  <h2>One wave out in the morning, and no second chance</h2>
+  <div class="timeline">
+    <div class="tl"><p class="t">07:07</p><p class="d">Drivers clock in. Sort, scan and load the van. The dispatcher builds and releases the routes.</p></div>
+    <div class="tl"><p class="t">08:15</p><p class="d">Vans leave. Everything for the day is already on board. Each driver has about 50 stops across three zones.</p></div>
+    <div class="tl hot"><p class="t">13:15</p><p class="d">Mid round. 301 delivered, 48 failed on the doorstep, 148 still on the vans. This is the snapshot the data captures.</p></div>
+    <div class="tl"><p class="t">15:36</p><p class="d">Back at the hub. Debrief, cash in, failed parcels booked for another attempt tomorrow.</p></div>
+  </div>
+  <hr class="hr">
+  <p class="lede">A driver covers 70 km and is paid for 8.6 hours, of which 48 minutes is already overtime. There is no evening wave, so anything missed today is a second trip tomorrow.</p>
+  <div class="footer">
+    <span>Averages across 1,658 driver shifts since June</span>
+    <span>3</span>
+  </div>
+  <aside>The single wave is the structural fact. Once a van leaves at 08:15 the day is committed, and the only lever left is moving stops between drivers who are already on the road. A failure is not a retry, it is a whole second journey on another day.</aside>
+</section>
+<section id="pnl" class="footed" data-transition="fade">
+  <p class="eyebrow">The business</p>
+  <h2>£873k of revenue turns into £36k of profit</h2>
+  <div class="cards">
+    <div class="card"><p class="big">£6.58</p><p class="txt">average revenue per delivered parcel</p></div>
+    <div class="card"><p class="big">£6.30</p><p class="txt">average cost to deliver it</p></div>
+    <div class="card"><p class="big">£0.27</p><p class="txt">what is left over, per parcel</p></div>
+  </div>
+  <hr class="hr">
+  <p class="lede">A 4.1% margin, or £99 a day across three cities. Monday to Saturday makes £183 a day. A Sunday loses £415, because volume falls to 251 drops while the roster and the rent do not move.</p>
+  <div class="footer">
+    <span>£2,391 revenue, £2,292 cost, per day, 1 June to 25 Nov</span>
+    <span>4</span>
+  </div>
+  <aside>Twenty-seven pence a parcel is the whole business. That number is why everything downstream matters: one failed attempt costs about £2.20, roughly eight times what a delivered parcel earns. Six months annualised over 365 days: revenue £873k, contribution £36k, before tax, interest and depreciation. Since the September price rise the run rate is better, £272 a day in November (next slide).</aside>
+</section>
+<section id="trend" class="dim footed" data-transition="fade">
+  <p class="eyebrow">Six months</p>
+  <h2>The margin was fixed by raising prices, not by delivering better</h2>
+  <table>
+    <tr><th>Month</th><th style="text-align:right">Deliveries a day</th><th style="text-align:right">Drivers</th><th style="text-align:right">Profit a day</th><th style="text-align:right">Margin</th><th style="text-align:right">On time</th></tr>
+    <tr><td>June</td><td class="n">336</td><td class="n">7</td><td class="n">−£43</td><td class="n">−2.1%</td><td class="n">80.6%</td></tr>
+    <tr><td>July</td><td class="n">346</td><td class="n">7</td><td class="n">−£18</td><td class="n">−0.9%</td><td class="n">79.2%</td></tr>
+    <tr><td>August</td><td class="n">356</td><td class="n">8</td><td class="n">£2</td><td class="n">0.1%</td><td class="n">78.8%</td></tr>
+    <tr><td>September</td><td class="n">385</td><td class="n">8</td><td class="n">£176</td><td class="n">7.0%</td><td class="n">78.1%</td></tr>
+    <tr><td>October</td><td class="n">418</td><td class="n">9</td><td class="n">£235</td><td class="n">8.7%</td><td class="n">78.3%</td></tr>
+    <tr><td>November</td><td class="n">437</td><td class="n">10</td><td class="n">£272</td><td class="n">9.5%</td><td class="n">77.0%</td></tr>
+  </table>
+  <hr class="hr">
+  <p class="note">Volume grew 30%. The tariff went up on 1 September, which is where the margin comes from. Three drivers were hired to carry the extra parcels. Service quality moved the other way: on time fell from 80.6% to 77.0%, and first time success has sat flat at about 90% throughout.</p>
+  <div class="footer">
+    <span>1 June to 25 November 2026 · 178 trading days</span>
+    <span>5</span>
+  </div>
+  <aside>This is the most important context slide. The company is not broken, it is growing and recently profitable, but the profit came from pricing and headcount rather than from the operation getting better. Every delivery metric is flat or slightly worse than it was in June, which means the growth has been absorbed by adding people, and that is the pattern that runs out.</aside>
+</section>
+<section id="costs" class="dark footed" data-transition="fade">
+  <p class="eyebrow">Cost structure</p>
+  <h2>Where the £2,300 a day goes</h2>
+  <div class="bars">
+    <div class="bar"><p class="name">Driver pay, incl. £137 overtime</p><div class="track"><div class="fill" style="width:100%"></div></div><p class="val">£975</p></div>
+    <div class="bar"><p class="name">Office staff</p><div class="track"><div class="fill" style="width:64%"></div></div><p class="val">£623</p></div>
+    <div class="bar"><p class="name">Hubs, rent and utilities</p><div class="track"><div class="fill" style="width:29%"></div></div><p class="val">£285</p></div>
+    <div class="bar"><p class="name">Vehicles, lease and running</p><div class="track"><div class="fill" style="width:19%"></div></div><p class="val">£181</p></div>
+    <div class="bar"><p class="name">Failed delivery costs</p><div class="track"><div class="fill hot" style="width:13%"></div></div><p class="val">£130</p></div>
+    <div class="bar"><p class="name">Support handling</p><div class="track"><div class="fill hot" style="width:5%"></div></div><p class="val">£52</p></div>
+    <div class="bar"><p class="name">Admin and software</p><div class="track"><div class="fill" style="width:5%"></div></div><p class="val">£45</p></div>
+  </div>
+  <div class="footer">
+    <span>Amber bars are cost that only exists because something went wrong</span>
+    <span>6</span>
+  </div>
+  <aside>Labour is 70% of the cost base, so anything that lengthens a driver's day or a dispatcher's day is expensive and anything that shortens it is valuable. Failed delivery costs here are redeliveries at £56, service credits at £58 and returns at £16. The driver and dispatcher time those failures consume is not in that bar, it is buried inside the two labour lines above it.</aside>
+</section>
+<section id="leak" class="accent footed" data-transition="push">
+  <p class="eyebrow" style="color:#16202E">The shape of the problem</p>
+  <h1 style="font-size:96px">£149,000 a year of<br>avoidable cost, sitting<br>on £36,000 of profit</h1>
+  <hr class="hr" style="background:#16202E;opacity:0.3">
+  <p class="lede" style="color:#16202E">SwiftRoute does not have a technology problem. It has a waste problem that is 4.1 times larger than everything it earns.</p>
+  <div class="footer" style="color:#16202E">
+    <span>£409 a day, against £99 a day of contribution</span>
+    <span>7</span>
+  </div>
+  <aside>This is the single most important slide. The waste is not a rounding error against the profit, it is four times it. That changes the question from whether a fix is worth doing to which part of the waste is reachable.</aside>
+</section>
+<section id="waste" class="footed" data-transition="fade">
+  <p class="eyebrow">Where it leaks</p>
+  <h2>Six leaks, none of them small</h2>
+  <table>
+    <tr><th>What it is</th><th style="text-align:right">Per day</th><th style="text-align:right">Per year</th><th>Why it happens</th></tr>
+    <tr><td>Overtime from running late</td><td class="n">£111</td><td class="n">£40,400</td><td>Rounds overrun the 8 hour base and spill into time and a half</td></tr>
+    <tr><td>Failed first attempts</td><td class="n">£84</td><td class="n">£30,700</td><td>38 doorsteps a day where nobody answers or the address is wrong</td></tr>
+    <tr><td>Credits on late express</td><td class="n">£58</td><td class="n">£21,400</td><td>A fifth of parcels carry a 2 hour promise that is missed</td></tr>
+    <tr><td>Redelivery runs</td><td class="n">£56</td><td class="n">£20,500</td><td>A second journey that earns nothing</td></tr>
+    <tr><td>Support handling</td><td class="n">£52</td><td class="n">£18,800</td><td>38 enquiries a day, mostly asking where a parcel is</td></tr>
+    <tr><td>Parcels returned to sender</td><td class="n">£48</td><td class="n">£17,500</td><td>Three failed attempts, then the revenue is gone too</td></tr>
+  </table>
+  <div class="footer">
+    <span>This is the avoidable slice inside the costs on the previous slide, not extra cost on top</span>
+    <span>8</span>
+  </div>
+  <aside>Every line here is already counted once in the cost structure. The point of separating them is that each has a cause you could in principle remove, unlike rent or a driver's base hours. The top four lines, £113k a year, all trace back to the same root: the day does not go to plan and nobody finds out in time to do anything about it.</aside>
+</section>
+<section id="why" class="dim footed" data-transition="fade">
+  <p class="eyebrow">Constraint one</p>
+  <h2>One doorstep in ten where it does not work</h2>
+  <p class="lede">First time success is 89.9%, and has not moved in six months: 38 failed doorsteps a day on average, about 50 a day at 500 parcels. The 10% that fails is not random: it concentrates on bad addresses, and bad addresses concentrate on a few senders.</p>
+  <div class="bars">
+    <div class="bar"><p class="name">Clean address, 81% of parcels</p><div class="track"><div class="fill" style="width:33%"></div></div><p class="val">8% fail</p></div>
+    <div class="bar"><p class="name">Vague address, 15% of parcels</p><div class="track"><div class="fill hot" style="width:75%"></div></div><p class="val">18% fail</p></div>
+    <div class="bar"><p class="name">Wrong postcode, 4% of parcels</p><div class="track"><div class="fill hot" style="width:100%"></div></div><p class="val">24% fail</p></div>
+  </div>
+  <hr class="hr">
+  <p class="note">Three senders account for most of it. The Linen Rooms submits 40.2% bad addresses, Ridgeway Tools 36.5%, Marsden Flowers 35.0%. All three send by spreadsheet, email or phone. The four senders who use the API sit between 10% and 14%.</p>
+  <div class="footer">
+    <span>Arriving outside the promised window, or after 19:00, raises the failure rate again</span>
+    <span>9</span>
+  </div>
+  <aside>Two things worth noticing. The failure rate triples between a clean address and a wrong postcode, so the problem is identifiable in advance rather than only in hindsight. And it enters the business at intake, from a handful of senders using the least structured channels, which is a long way from where the cost finally lands.</aside>
+</section>
+<section id="dispatcher" class="footed" data-transition="fade">
+  <p class="eyebrow">Constraint two</p>
+  <h2>One dispatcher, 6 hours 34 minutes of an 8 hour shift</h2>
+  <div class="stack">
+    <div class="seg" style="width:41%;background:#E07A3F;color:#16202E">41%</div>
+    <div class="seg" style="width:16%;background:#5A8FA0;color:#16202E">16%</div>
+    <div class="seg" style="width:13%;background:#223047">13%</div>
+    <div class="seg" style="width:11%;background:#3E7C8C">11%</div>
+    <div class="seg" style="width:19%;background:#EDE9E1;color:#55606E">18% left</div>
+  </div>
+  <div class="legend">
+    <span class="key"><span class="swatch" style="background:#E07A3F"></span>Handling things going wrong: triage, rerouting, chasing customers, rebooking · 199 min</span>
+    <span class="key"><span class="swatch" style="background:#5A8FA0"></span>Routine driver contact and hub coordination · 78 min</span>
+  </div>
+  <div class="legend" style="margin-top:12px">
+    <span class="key"><span class="swatch" style="background:#223047"></span>Building routes and closing the day · 64 min</span>
+    <span class="key"><span class="swatch" style="background:#3E7C8C"></span>Customer enquiries escalated to her · 53 min</span>
+  </div>
+  <hr class="hr">
+  <div class="cards">
+    <div class="card"><p class="big">87%</p><p class="txt">of her time is coordinating the fleet, not answering queries</p></div>
+    <div class="card"><p class="big">76 min</p><p class="txt">of coordination per truck, per day</p></div>
+    <div class="card"><p class="big">41%</p><p class="txt">of the day is spent reacting to things that went wrong</p></div>
+  </div>
+  <div class="footer">
+    <span>Manchester 89% of shift, Birmingham 80%, Leeds 77%, support agent 83%</span>
+    <span>10</span>
+  </div>
+  <aside>From 32,086 logged office actions over six months. The headline is the split: the obvious assumption is that an operations person spends her day answering customers, and she does not. Most of it is coordinating ten drivers, and the largest single block is reacting to things going wrong. Dispatcher minutes track the day's failure count, not the day's volume.</aside>
+</section>
+<section id="wall" class="dark footed" data-transition="fade">
+  <p class="eyebrow">The ceiling</p>
+  <h2>There is no spare capacity anywhere in the office</h2>
+  <p class="lede">Four people handle every customer, sender and driver across three cities. All four are between 77% and 89% of their shift, and only about an hour of a dispatcher's day is fixed work. The rest scales with volume and with exceptions.</p>
+  <table>
+    <tr><th>Scenario</th><th style="text-align:right">Deliveries a day</th><th style="text-align:right">Minutes per dispatcher</th><th style="text-align:right">Dispatchers needed</th><th>Status</th></tr>
+    <tr><td>June</td><td class="n">336</td><td class="n">373</td><td class="n">2.7</td><td>Three dispatchers, three cities</td></tr>
+    <tr><td>November</td><td class="n">437</td><td class="n">392</td><td class="n">2.9</td><td>Manchester already at 89%</td></tr>
+    <tr><td>Today's volume</td><td class="n">500</td><td class="n">406</td><td class="n">3.0</td><td>At the limit, no slack</td></tr>
+    <tr><td>Double</td><td class="n">1,000</td><td class="n">522</td><td class="n">3.8</td><td>Short by about one person</td></tr>
+  </table>
+  <hr class="hr">
+  <p class="note">One more dispatcher costs about £39,000 a year, more than the £36,000 the business makes. The support agent would need help at the same time. Projection: a straight line fitted to six months of dispatcher minutes against daily volume, with 85% of an 8 hour shift counted as full.</p>
+  <div class="footer">
+    <span>At 1,000 a day, each dispatcher would need 8.7 hours of coordination a shift</span>
+    <span>11</span>
+  </div>
+  <aside>This is the growth constraint stated in money. Doubling deliveries roughly doubles revenue, but one extra dispatcher alone costs more than the current profit, before any extra drivers, vans or hub space. Volume grew 30% since June and the logged office time rose only 5%, because the work is being absorbed rather than resourced: on time slipped from 80.6% to 77.0% over the same period. The operations layer, not the fleet, is what caps this company.</aside>
+</section>
+<section id="fragile" class="dim footed" data-transition="fade">
+  <p class="eyebrow">What makes it fragile</p>
+  <h2>The plan is built at 07:00 and wrong by lunchtime</h2>
+  <div class="statrow">
+    <div class="stat"><p class="num">17 min</p><p class="lbl">typical gap between planned and actual arrival</p></div>
+    <div class="stat"><p class="num">46 min</p><p class="lbl">at the ninetieth percentile</p></div>
+    <div class="stat"><p class="num">172 min</p><p class="lbl">worst case in six months</p></div>
+    <div class="stat"><p class="num">1 in 5</p><p class="lbl">parcels arrives outside its promised window</p></div>
+  </div>
+  <hr class="hr">
+  <p class="note">Weather does most of it. Across 67,000 deliveries, 81.1% land inside the window on a dry day and 67.3% on a wet one. Named incidents cost whole afternoons: a burst water main in Birmingham, a derby fixture in Manchester, an arena event in Leeds.</p>
+  <p class="note" style="margin-top:28px">And the information arrives late. There were 357 connectivity gaps in six months, including the Manchester hub link, which has been dropping since 09:00 today. Driver messages sent from an underground car park land 30 to 50 minutes after they were written, so by the time the office knows a van is stuck, the stops behind it are already late.</p>
+  <div class="footer">
+    <span>Right now: 148 parcels on the vans, 8 unresolved problems reported</span>
+    <span>12</span>
+  </div>
+  <aside>The gap between planned and actual is the mechanism behind almost every cost on the earlier slides. It produces the late arrivals, the credits, the overtime, and a share of the failures, because a driver arriving at 19:30 is more likely to find nobody home. The reporting lag means the office is always working from a picture of the road that is half an hour old.</aside>
+</section>
+<section id="problem" class="dark footed" data-transition="push">
+  <p class="eyebrow">The problem</p>
+  <h2 style="font-size:56px;max-width:1500px;line-height:1.2">Every afternoon ten vans are out, something has gone wrong on three of them, and the one person who could reorganise the day is already full. Nobody knows which parcels are at risk until the customer rings to ask.</h2>
+  <hr class="hr">
+  <div class="cards">
+    <div class="card"><p class="big">£149k</p><p class="txt">a year of avoidable cost, against £36k of profit</p></div>
+    <div class="card"><p class="big">1 in 5</p><p class="txt">parcels misses the window it was promised</p></div>
+    <div class="card"><p class="big">~500</p><p class="txt">deliveries a day already fill the office: the ceiling is set by the office, not the fleet</p></div>
+  </div>
+  <div class="footer">
+    <span>SwiftRoute Logistics · fictional company, synthetic data</span>
+    <span>13</span>
+  </div>
+  <aside>Where to stop. The problem is not that SwiftRoute lacks software. It is that the operation is run on a plan made before the day starts, with no way to find out quickly enough that the plan has broken, and one saturated person expected to notice and react. Three separate costs fall out of that single gap: money leaking, promises missed, and growth capped.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="bar">
+  <a href="../">Live demo</a><a href="../insights/">Data dashboard</a>
+  <button id="prev" aria-label="Previous slide">&larr;</button><span id="count"></span><button id="next" aria-label="Next slide">&rarr;</button>
+  <button id="nb">Speaker notes (N)</button>
+</div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],stage=document.getElementById('stage');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,(innerHeight-44)/1080);stage.style.transform=`scale(${k}) translate(-50%,-50%)`;stage.style.top=((innerHeight-44)/2)+'px';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));
+ document.getElementById('count').textContent=(i+1)+' / '+S.length;
+ const a=S[i].querySelector('aside');document.getElementById('notes').textContent=a?a.textContent.trim():'';
+ history.replaceState(null,'','#'+(i+1));}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}else if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);else if(e.key==='n'||e.key==='N')document.body.classList.toggle('shownotes');});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+document.getElementById('nb').onclick=()=>document.body.classList.toggle('shownotes');
+stage.addEventListener('click',()=>show(i+1));
+fit();show(i);
+</script>
+</body></html>
