@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftRoute Ops</title>
+<meta name="description" content="Parcel tracking, day replay, driver app, issues board, customer tracking and business impact for SwiftRoute (fictional demo).">
+<link rel="stylesheet" href="css/app.css?v=13">
+</head>
+<body>
+<header class="top">
+  <div class="navrow">
+    <a class="brand" href="#/parcels">SwiftRoute</a>
+    <nav>
+      <a href="#/parcels" data-nav="parcels">Parcels</a>
+      <a href="#/issues" data-nav="issues">Issues</a>
+      <a href="#/zones" data-nav="zones">Zones</a>
+      <a href="#/tomorrow" data-nav="tomorrow">Tomorrow</a>
+      <a href="#/performance" data-nav="performance">Performance</a>
+      <a href="#/impact" data-nav="impact" class="impact-link">£ Impact</a>
+    </nav>
+    <a class="addbtn" href="#/intake" data-nav="intake">+ Add orders</a>
+    <details class="more"><summary>Other screens</summary>
+      <div class="menu">
+        <a href="#/driver/D-MAN-03">Driver app (phone)</a>
+        <a href="#/t">Customer tracking page</a>
+        <a href="#/parser">Message parser</a>
+      </div></details>
+  </div>
+  <div class="replay">
+    <span class="rlabel">Day replay</span>
+    <span class="clockface"><b id="clock">06:30</b> <small>Thu 26 Nov</small></span>
+    <input type="range" id="dayslider" data-act="scrub" min="390" max="1170" step="5" value="390" title="Drag to move through the day">
+    <span id="stage" class="stage"></span>
+    <span class="rctl">
+      <button class="sm" id="playbtn" data-act="play">▶ Play</button>
+      <button class="sm" data-act="step" title="Move the day forward 15 minutes">+15 min</button>
+      <label class="muted"><small>Speed</small> <select class="sm" id="speed" data-act="speed"><option value="1">1×</option><option value="10">10×</option><option value="60">60×</option></select></label>
+      <select class="sm" data-act="jump" title="Jump to a moment in the day"><option value="">Jump to…</option>
+        <option value="390">06:30 Hub opens</option><option value="470">07:50 Routes out</option><option value="520">08:40 Vans out</option>
+        <option value="630">10:30 Late orders</option><option value="795">13:15 Data "now"</option><option value="1020">17:00 Last drops</option><option value="1145">19:05 End of day</option></select>
+      <button class="ghost sm" data-act="reset" title="Clear all demo changes and restart the day">Reset</button>
+    </span>
+  </div>
+</header>
+<main id="app"><p class="muted pad">Loading…</p></main>
+<script type="module" src="js/app.js?v=13"></script>
+</body>
+</html>

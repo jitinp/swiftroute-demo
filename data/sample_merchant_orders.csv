@@ -1,0 +1,42 @@
+order_ref,delivery_id,merchant_id,merchant_name,intake_channel,received_at,requested_delivery_date,service_requested,address_quality_at_intake,address_corrected_before_dispatch,notes,customer_id,customer_name,address_line,postcode,city,payment_mode,cod_amount_gbp
+MF-24100,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,"flowers, keep upright",C-21101,Grace Pritchard,"Flat 3D, Wharf Court, Victoria Street",M5 2QX,Manchester,cod,20.00
+MF-24101,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-21775,Dylan Ferguson,110 Brookfield Way,LS1 9AF,Leeds,prepaid,0
+MF-24102,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-22952,Beth Barnes,"Flat 3E, Portland Mews, Chapel Street",LS6 7SY,Leeds,cod,35.00
+MF-24103,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-20365,Dan Hughes,33 Bridge Street,SK1 7TJ,Manchester,prepaid,0
+MF-24104,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-23369,Callum Fletcher,"Flat 5C, Riverside Point, Church Road",B1 4ZZ,Birmingham,prepaid,0
+MF-24105,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,,C-20403,Elliot Walker,Brookfield Way,M5 5XX,Manchester,prepaid,0
+MF-24106,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-20826,Hannah Marsh,"Flat 4E, Mersey House, Park Avenue",M17 4JZ,Manchester,prepaid,0
+MF-24107,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-21451,Tom Mellor,"Flat 4B, Kingsway Apartments, Chapel Street",M17 2RX,Manchester,prepaid,0
+MF-24108,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-24075,Lewis Nolan,205 Station Road,B1 9UH,Birmingham,prepaid,0
+MF-24109,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-22763,Erin Shaw,176 Grange Road,LS25 3FT,Leeds,prepaid,0
+MF-24110,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,,C-21345,Isla Thwaite,"The Corner Deli, 157 Elm Terrace",SK1 6ZZ,Manchester,prepaid,0
+MF-24111,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-22558,Grace Pennington,"Redline Autos, 20 Bridge Street",LS1 5WP,Leeds,prepaid,0
+MF-24112,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-21226,Dan Barnes,Queens Road,M1 7FR,Manchester,cod,20.00
+MF-24113,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20865,Tom Sinclair,22 Grange Road,M5 1DB,Manchester,prepaid,0
+MF-24114,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-23932,Neil Garside,35 Bridge Street,B23 3FP,Birmingham,prepaid,0
+MF-24115,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,"flowers, keep upright",C-22165,Katie Lamb,229 Park Avenue,LS7 4ZZ,Leeds,prepaid,0
+MF-24116,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-21244,Marcus Fletcher,Queens Road,M17 6RE,Manchester,cod,20.00
+MF-24117,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20526,Grace Hartley,141 Bridge Street,M5 4AR,Manchester,prepaid,0
+MF-24118,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-22177,Connor Thwaite,"Ashworth Legal, 180 Church Road",LS7 9ZA,Leeds,cod,35.00
+MF-24119,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20697,Rhys Doyle,Station Road,M20 8BL,Manchester,prepaid,0
+MF-24120,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,,C-22439,Jordan Hargreaves,51 Victoria Street,LS27 7SW,Leeds,prepaid,0
+MF-24121,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-21719,Owen Fletcher,37 Brookfield Way,M20 4GY,Manchester,prepaid,0
+MF-24122,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20984,Chloe Hartley,Oak Grove,M17 8PQ,Manchester,prepaid,0
+MF-24123,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-23831,Scott Thwaite,224 Station Road,B21 9NH,Birmingham,cod,42.50
+MF-24124,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-24048,Liam Mellor,79 Albert Street,B91 6HJ,Birmingham,prepaid,0
+MF-24125,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,,C-23871,Shona Hughes,4 Hillside Close,B23 4WY,Birmingham,prepaid,0
+MF-24126,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-23010,Ellie Duffy,144 Queens Road,LS7 6XQ,Leeds,prepaid,0
+MF-24127,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-21486,Craig Garside,61 Grange Road,M1 9DD,Manchester,prepaid,0
+MF-24128,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-23657,Owen Ferguson,"Flat 2C, Kingsway Apartments, Station Road",B21 6BA,Birmingham,cod,20.00
+MF-24129,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20454,Freya Thornton,64 Park Avenue,M21 5QU,Manchester,prepaid,0
+MF-24130,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,"flowers, keep upright",C-24125,Scott Whitfield,Elm Terrace,B21 4JZ,Birmingham,prepaid,0
+MF-24131,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20234,Jade Blakely,95 Grange Road,SK1 6HJ,Manchester,prepaid,0
+MF-24132,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-21214,Rhys Blakely,Hillside Close,OL1 5QF,Manchester,prepaid,0
+MF-24133,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-21088,Tasha Blakely,100 Oak Grove,SK1 8BL,Manchester,prepaid,0
+MF-24134,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-21411,Callum Haywood,29 Victoria Street,M17 5UD,Manchester,prepaid,0
+MF-24135,,M-10,Marsden Flowers,csv_upload,,2026-11-27,express,,,,C-23325,Jordan Hartley,"Flat 3B, Carlton Heights, Bridge Street",B21 9EL,Birmingham,prepaid,0
+MF-24136,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,"flowers, keep upright",C-20487,Marcus Pritchard,128 Albert Street,M5 9WS,Manchester,prepaid,0
+MF-24137,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-20387,Paige Ashworth,92 Bridge Street,M17 1ZZ,Manchester,prepaid,0
+MF-24138,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,C-24193,Ben Hughes,219 Kings Drive,B91 5SD,Birmingham,prepaid,0
+MF-24140,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,,Priya Sandhu,14 Mill Lane,,Leeds,prepaid,0
+MF-24141,,M-10,Marsden Flowers,csv_upload,,2026-11-27,standard,,,,,Tom Ellery,3 Harbour View,PL1 2AB,Plymouth,prepaid,0

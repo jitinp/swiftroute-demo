@@ -1,0 +1,96 @@
+{
+ "customer_intents": {
+  "messages": 6772,
+  "auto_answerable": 3291,
+  "where_is_my_parcel_share": 0.351,
+  "by_intent": {
+   "where_is_my_parcel": 2375,
+   "complaint_missed": 967,
+   "change_address": 545,
+   "payment_dispute": 539,
+   "cancel": 485,
+   "invoice": 474,
+   "return": 471,
+   "greeting": 463,
+   "leave_with_neighbour": 453
+  }
+ },
+ "address_rule": {
+  "text_only": {
+   "confusion": {
+    "good->ok": 3388,
+    "vague->flag": 302,
+    "vague->ok": 354,
+    "wrong_postcode->ok": 156
+   },
+   "vague_flagged_pct": 46,
+   "wrong_postcode_flagged_pct": 0,
+   "good_false_flag_pct": 0
+  },
+  "with_address_book": {
+   "confusion": {
+    "good->ok": 3388,
+    "vague->flag": 302,
+    "vague->ok": 354,
+    "wrong_postcode->flag": 150,
+    "wrong_postcode->ok": 6
+   },
+   "vague_flagged_pct": 46,
+   "wrong_postcode_flagged_pct": 96.2,
+   "good_false_flag_pct": 0
+  },
+  "note": "The address book stands in for a Royal Mail postcode lookup: it holds every real postcode in customers.csv, so on this data it catches made-up postcodes perfectly; a real lookup would be close. The text-only rule (postcode format, district in our area and in the stated city, house/flat number present) cannot see a vague address that has a house number."
+ },
+ "generated": "2026-11-27T08:08:10.644Z",
+ "coverage": {
+  "messages": 8913,
+  "classified": 8913,
+  "pct": 100
+ },
+ "families": {
+  "distinct": 338,
+  "classified": 338,
+  "pct": 100
+ },
+ "by_type": {
+  "late": 1776,
+  "vehicle": 1063,
+  "admin:timesheet": 385,
+  "info:shift_start": 375,
+  "parcel_problem:loading": 372,
+  "info:shift_end": 371,
+  "failed:no_answer": 365,
+  "info:break": 362,
+  "info:ack": 358,
+  "failed:address_not_found": 357,
+  "round_complete": 356,
+  "admin:payslip": 353,
+  "failed:payment_problem": 352,
+  "failed:access_denied": 351,
+  "admin:illness": 350,
+  "help_request": 347,
+  "admin:expenses": 347,
+  "failed:reschedule_requested": 341,
+  "cash_drop": 331,
+  "parcel_problem:damaged": 1
+ },
+ "gold_seen": {
+  "n": 33,
+  "correct": 33,
+  "pct": 100,
+  "misses": []
+ },
+ "gold_heldout": {
+  "n": 18,
+  "correct": 17,
+  "pct": 94.4,
+  "misses": [
+   {
+    "text": "can i book holiday for next friday",
+    "want": "admin:payslip",
+    "got": "unknown"
+   }
+  ]
+ },
+ "unknown_examples": []
+}

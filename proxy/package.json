@@ -1,0 +1,10 @@
+{
+  "name": "swiftroute-ai-proxy",
+  "private": true,
+  "type": "module",
+  "description": "Holds the Anthropic API key server-side and turns one driver message into events with Claude Haiku 5.5.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "zod": "^4.0.0"
+  }
+}

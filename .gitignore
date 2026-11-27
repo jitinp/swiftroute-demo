@@ -1,0 +1,8 @@
+node_modules/
+proxy/node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+.vercel/
+.netlify/
+.env*

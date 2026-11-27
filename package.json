@@ -1,0 +1,1 @@
+{"type":"module","private":true,"scripts":{"test":"node test/parser_test.mjs","build":"python3 scripts/build_today.py"}}
