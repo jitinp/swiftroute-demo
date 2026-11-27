@@ -1,13 +1,13 @@
 :root {
   --bg: #f5f6f4; --panel: #ffffff; --ink: #1b1f1d; --muted: #66706b; --line: #dfe3e0;
   --brand: #0f6b4f; --brand-ink: #fff; --ok: #1f8a4c; --ok-bg: #e5f4ea; --bad: #b4232c; --bad-bg: #fbe8e9;
-  --warn: #9a5b00; --warn-bg: #fff2dc; --info: #2357a6; --info-bg: #e6eefb; --chip: #eef0ee;
+  --warn: #9a5b00; --warn-bg: #fff2dc; --info: #2357a6; --info-bg: #e6eefb; --chip: #eef0ee; --replay-bg: #e4e7e4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121514; --panel: #1b201e; --ink: #e8ece9; --muted: #98a39d; --line: #2c3330;
     --brand: #3fb98a; --brand-ink: #08130e; --ok: #5fd08f; --ok-bg: #173323; --bad: #ff7a80; --bad-bg: #3a1a1c;
-    --warn: #f2b75b; --warn-bg: #3a2b12; --info: #8fb3ff; --info-bg: #18243b; --chip: #262c29;
+    --warn: #f2b75b; --warn-bg: #3a2b12; --info: #8fb3ff; --info-bg: #18243b; --chip: #262c29; --replay-bg: #2a302d;
   }
 }
 * { box-sizing: border-box; }
@@ -37,7 +37,12 @@ small { font-size: 12px; }
 .more .menu { position: absolute; right: 0; top: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; display: grid; min-width: 200px; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
 .more .menu a { padding: 8px 10px; border-radius: 6px; text-decoration: none; color: var(--ink); }
 .more .menu a:hover { background: var(--chip); }
-.replay { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 6px 16px; background: var(--bg); border-top: 1px solid var(--line); }
+.replay { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 6px 16px; background: var(--replay-bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+details.info { position: relative; display: inline-block; }
+details.info > summary { list-style: none; cursor: pointer; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 700 12px/16px Georgia, serif; text-align: center; user-select: none; }
+details.info > summary::-webkit-details-marker { display: none; }
+details.info[open] > summary, details.info > summary:hover { color: var(--ink); border-color: var(--ink); }
+details.info .infobox { position: absolute; left: 0; top: 26px; z-index: 50; width: min(380px, 80vw); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 400; line-height: 1.45; text-transform: none; letter-spacing: 0; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
 .replay > * { flex-shrink: 0; }
 .rlabel { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
 .replay .stage { color: var(--ink); font-size: 13px; }

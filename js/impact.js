@@ -1,8 +1,8 @@
 // Business impact: what the day's replay counted, plus an annual estimate with a capture-rate slider.
 // Every figure carries its source. Estimates are estimates: nothing here is measured from a live run.
-import { ctx, ui, esc, fmt, money, syncFor, stateNow } from './ctx.js?v=16';
-import { ASSUME } from './state.js?v=16';
-import { DAY_START, DAY_END } from './sync.js?v=16';
+import { ctx, ui, esc, fmt, money, syncFor, stateNow } from './ctx.js?v=17';
+import { ASSUME } from './state.js?v=17';
+import { DAY_START, DAY_END } from './sync.js?v=17';
 
 const DELAY_SHARE = 0.25; // assumption: share of delay cost (overtime, SLA credits) recoverable by acting on driver texts earlier
 
@@ -100,7 +100,7 @@ export function viewImpact() {
       <tr><td colspan="4"><small class="muted">All coordination work in dispatch_activity.csv adds up to ${Object.values(B.hours_per_day).reduce((a, b) => a + b, 0).toFixed(1)} h/day. Customer enquiry time is in the support cash line above, not here, so it isn't counted twice. Rates: dispatcher ${money(C.dispatcher_per_day_gbp)}/day, support agent ${money(C.support_agent_per_day_gbp)}/day (cost_model.csv).</small></td></tr>
     </table></div>
     ${(() => { const g = M.growth, h1 = (v) => v.toFixed(1); const ok = g.short <= 0; return `<div class="card">
-      <h3 style="margin-top:0">If volume doubled: 500 to 1,000 deliveries a day</h3>
+      <h3 style="margin-top:0">If volume doubled: 500 to 1,000 deliveries a day <details class="info" style="vertical-align:middle"><summary aria-label="How to read this">i</summary><div class="infobox"><b>How to read this.</b> If SwiftRoute went from 500 to 1,000 deliveries a day, how many hours of coordination would the office face? The first row projects that from six months of the office's own task log. The second row is the part the app takes off people, at the capture rate set by the slider above (the share of that work the app actually removes in practice). The last row is what's left for people. If it stays at or below today's ${M.growth.now.need.toFixed(1)} hours, the current team copes without hiring.</div></details></h3>
       <table>
         <tr><th></th><th>500 a day</th><th>1,000 a day</th></tr>
         <tr><td>Office coordination needed<br><small class="muted">straight line through ${g.G.days} days of dispatch_activity.csv against deliveries (r = ${g.G.r})</small></td><td>${h1(g.now.need)} h/day</td><td>${h1(g.dbl.need)} h/day</td></tr>

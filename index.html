@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwiftRoute Ops</title>
 <meta name="description" content="Parcel tracking, day replay, driver app, issues board, customer tracking and business impact for SwiftRoute (fictional demo).">
-<link rel="stylesheet" href="css/app.css?v=16">
+<link rel="stylesheet" href="css/app.css?v=17">
 </head>
 <body>
 <header class="top">
@@ -29,6 +29,7 @@
   </div>
   <div class="replay">
     <span class="rlabel">Day replay</span>
+    <details class="info"><summary aria-label="What is Day replay?">i</summary><div class="infobox"><b>Demo only.</b> Day replay runs one working day (Thu 26 Nov) so you can watch the dispatch board change from 06:30 to the end of the day: orders arriving, vans leaving, driver texts, failed drops and rebooking. Press <b>Play</b> or drag the slider. Up to 13:15 it follows the synthetic dataset; after that it is simulated. Nothing here is live.</div></details>
     <span class="clockface"><b id="clock">06:30</b> <small>Thu 26 Nov</small></span>
     <input type="range" id="dayslider" data-act="scrub" min="390" max="1170" step="5" value="390" title="Drag to move through the day">
     <span id="stage" class="stage"></span>
@@ -44,6 +45,6 @@
   </div>
 </header>
 <main id="app"><p class="muted pad">Loading…</p></main>
-<script type="module" src="js/app.js?v=16"></script>
+<script type="module" src="js/app.js?v=17"></script>
 </body>
 </html>
