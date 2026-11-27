@@ -1,13 +1,13 @@
 // SwiftRoute v2: one static page, hash routes, no login, no backend, no AI.
-import { Clock, DAY_START, DAY_END, read, write } from './sync.js?v=17';
-import { ctx, ui, esc, fmt, syncFor, stateNow, emit } from './ctx.js?v=17';
-import { parseDriverMessage } from './parser.js?v=17';
-import { parseCSV } from './rules.js?v=17';
-import { aiOn, aiParse } from './ai.js?v=17';
-import { viewDriver, viewIssues, viewTrack, viewTrackIndex, viewParser, autoReply } from './views_v1.js?v=17';
-import { viewParcels, viewParcel, viewIntake, viewZones, rowToOrder } from './views_ops.js?v=17';
-import { viewImpact } from './impact.js?v=17';
-import { viewPerformance } from './perf.js?v=17';
+import { Clock, DAY_START, DAY_END, read, write } from './sync.js?v=19';
+import { ctx, ui, esc, fmt, syncFor, stateNow, emit } from './ctx.js?v=19';
+import { parseDriverMessage } from './parser.js?v=19';
+import { parseCSV } from './rules.js?v=19';
+import { aiOn, aiParse } from './ai.js?v=19';
+import { viewDriver, viewIssues, viewTrack, viewTrackIndex, viewParser, autoReply } from './views_v1.js?v=19';
+import { viewParcels, viewParcel, viewIntake, viewZones, rowToOrder } from './views_ops.js?v=19';
+import { viewImpact } from './impact.js?v=19';
+import { viewPerformance } from './perf.js?v=19';
 
 const $app = document.getElementById('app');
 ctx.day = await fetch('data/day.json').then(r => r.json());
@@ -32,8 +32,7 @@ function clockBar() {
   document.getElementById('clock').textContent = fmt(now);
   document.getElementById('stage').textContent = stage;
   document.getElementById('playbtn').textContent = s.playing ? '❚❚ Pause' : '▶ Play';
-  document.getElementById('playbtn').classList.toggle('primary', !s.playing);
-  document.getElementById('speed').value = String(s.speed);
+  const sp = document.getElementById('speed'); if (sp) sp.value = String(s.speed);
   const sl = document.getElementById('dayslider');
   if (!scrubbing) { sl.value = now; }
   sl.style.setProperty('--pct', Math.round(100 * (+sl.value - DAY_START) / (DAY_END - DAY_START)) + '%');

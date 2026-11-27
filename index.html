@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwiftRoute Ops</title>
 <meta name="description" content="Parcel tracking, day replay, driver app, issues board, customer tracking and business impact for SwiftRoute (fictional demo).">
-<link rel="stylesheet" href="css/app.css?v=17">
+<link rel="stylesheet" href="css/app.css?v=19">
 </head>
 <body>
 <header class="top">
@@ -35,8 +35,6 @@
     <span id="stage" class="stage"></span>
     <span class="rctl">
       <button class="sm" id="playbtn" data-act="play">▶ Play</button>
-      <button class="sm" data-act="step" title="Move the day forward 15 minutes">+15 min</button>
-      <label class="muted"><small>Speed</small> <select class="sm" id="speed" data-act="speed"><option value="1">1×</option><option value="10">10×</option><option value="60">60×</option></select></label>
       <select class="sm" data-act="jump" title="Jump to a moment in the day"><option value="">Jump to…</option>
         <option value="390">06:30 Hub opens</option><option value="470">07:50 Routes out</option><option value="520">08:40 Vans out</option>
         <option value="630">10:30 Late orders</option><option value="795">13:15 Data "now"</option><option value="1020">17:00 Last drops</option><option value="1145">19:05 End of day</option></select>
@@ -45,6 +43,6 @@
   </div>
 </header>
 <main id="app"><p class="muted pad">Loading…</p></main>
-<script type="module" src="js/app.js?v=17"></script>
+<script type="module" src="js/app.js?v=19"></script>
 </body>
 </html>
