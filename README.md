@@ -182,7 +182,7 @@ Setup: `proxy/README.md`.
 
 ## Deploy (GitHub Pages)
 
-This folder is the whole site. It's static: no build step, and data is loaded from `data/`. Push it to a GitHub repo, then go to Settings → Pages → Build and deployment → Deploy from a branch → `main` / root. `.nojekyll` makes Pages serve the files as they are. The site works offline once loaded. `serve.py` is only for local use.
+This folder is the whole site. It's static: no build step, and data is loaded from `data/`. Push it to a GitHub repo, then go to Settings → Pages → Build and deployment → Deploy from a branch → `main` / root. `.nojekyll` makes Pages serve the files as they are. **Offline:** on the first visit, `sw.js` (a service worker) saves the page, scripts and data on the device. After that, the app opens and runs with no signal, reloads included, and driver actions queue until the phone is back online. It loads from the network first, so new versions show up straight away; after 3 s without an answer it uses the saved copy. When you bump the `?v=` stamps, bump `V` in `sw.js` too. `serve.py` is only for local use.
 
 ## Fleet: all vans (data change, 27 Nov)
 
