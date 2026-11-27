@@ -53,9 +53,9 @@ The first time you open the app, the demo day from the CSVs is loaded (today's 4
 
 1. **+ Add orders** → **Clear all data and start empty**. All orders go; drivers, zones and hubs stay. The day restarts at 06:30, and it stays empty after a reload.
 2. **Use the full-day file**: `data/sim_day_orders.csv`, 420 orders for today across the three cities. Customers and addresses come from `customers.csv`, so the address mix is realistic, and 2 rows are rejected on purpose. Or upload any CSV in the same format.
-3. Press **▶ Play**. Today's uploaded orders are simulated through the day: hub scan at 07:30, vans out at 08:40, about 8 minutes a stop after each driver's other stops, and failures at the rates in `deliveries.csv` for that address quality (good 8%, vague 18%, wrong postcode 24%, more for cash on delivery). Delays, van problems, the knock-on plan, customer replies and the 19:00 sweep all apply. Orders dated today that arrive after 08:25 miss the vans and are carried to tomorrow.
+3. Press **▶ Play the day at 60×** on the Start here card, or drag the day slider. Today's uploaded orders are simulated through the day: hub scan at 07:30, vans out at 08:40, about 8 minutes a stop after each driver's other stops, and failures at the rates in `deliveries.csv` for that address quality (good 8%, vague 18%, wrong postcode 24%, more for cash on delivery). Delays, van problems, the knock-on plan, customer replies and the 19:00 sweep all apply. Orders dated today that arrive after 08:25 miss the vans and are carried to tomorrow.
 
-**Reset** restarts the day and keeps whichever mode you're in. **Restore the demo data** (on Add orders) brings the CSV day back. Regenerate the file with `python3 scripts/make_sim_orders.py`.
+**Restore the demo data** (on Add orders) brings the CSV day back. Regenerate the file with `python3 scripts/make_sim_orders.py`.
 
 ## Upload → draft → add
 
@@ -87,10 +87,10 @@ Not modelled: pickup from merchants (the data has no pickup addresses; everythin
 
 The clock in the header is shared by every tab. It starts paused at **06:30**, when the hub opens.
 
-- **▶ Play / ❚❚ Pause** (10×: a simulated minute every 6 seconds), the slider and **Jump to…** for moving through the day, and **Reset**.
+- The bar has one control, the **day slider**: drag it to any time from 06:30 to 19:30 (dragging pauses playback). **▶ Play the day at 60×** on the Start here card runs it on its own, about 13 minutes for the whole day.
 - **Drag the day slider** to any minute (it pauses the replay; dragging back rewinds).
-- **Jump to** a stage: 06:30 hub opens · 07:50 routes out · 08:40 vans out · 10:30 late orders · 13:15 the data's "now" · 17:00 last drops · 19:05 end of day.
-- **Reset** clears every demo event and goes back to 06:30.
+- Useful moments: 06:30 hub opens · 07:50 routes out · 08:40 vans out · 10:30 late orders · 13:15 the data's "now" · 17:00 last drops · 19:05 end of day.
+- **Restore the demo data** (on + Add orders) clears every demo change and goes back to 06:30.
 
 What happens, and where each part comes from:
 
@@ -108,14 +108,14 @@ What happens, and where each part comes from:
 
 ## Demo script (about 10 minutes)
 
-1. Open **Parcels**, press **Reset** and then **▶ Play** (or drag the slider). The overnight batch is already in, and stages change as the hub scans parcels.
+1. Open **Parcels** and press **▶ Play the day at 60×** on the Start here card (or drag the slider). The overnight batch is already in, and stages change as the hub scans parcels.
 2. **Intake** → **Load the sample file**: 41 Marsden Flowers rows for tomorrow. 39 are accepted and 2 rejected (no postcode; Plymouth is outside the area). About 11 are flagged by the address check, and every order is assigned to a driver by zone. Then add one order by hand, e.g. "Flat above the bakery", M20 2BW: it's flagged vague.
 3. **Zones**, Manchester, **Today** (around 08:40): Trafford Park, Oldham and Stockport are each split 3–4 ways across vans. Switch to **Tomorrow**: one colour per zone. Change Stockport's owner and the counts move.
 4. **Parcels** → open a flagged parcel (e.g. `ORD-907273`). Its timeline shows the intake flag, the 07:00 text and the route build. Edit the address to "Flat 4B, Chapel Street": it re-checks as OK. Change the window, then reassign or move the date on another parcel: the driver's screen for that van updates.
 5. Two tabs: **Driver** (`#/driver/D-MAN-03`) and **Issues**. Same as v1: tick **Offline**, fail the current stop, type `running 30 mins behind, roadworks. can anyone take my last few Stockport drops`, drag the day slider 15 minutes on, untick Offline. The Issues board shows the cards tagged "queued 15 min offline", and **Move drops** moves the stops.
 6. **Customer**: open a flagged order, confirm the address or say "leave with neighbour". If that parcel fails later in the data for "not in" or "address not found", its timeline shows the failure avoided.
 7. **Delay knock-on**: drag the day to about **15:00**. Issues shows a "can't finish: N stops would land after 17:30" card with a plan. **Apply plan** moves them and texts the customers; open one of the parcels to see it in the timeline. On **Tomorrow**, untick **Working** for MAN 3: Didsbury and Salford go to the others, and so do new uploads.
-8. Let it run past **19:00**, or **Jump to → 19:05**. **Impact** shows the end-of-day summary for that one day at the top, then the separate per-year estimate. Move the **capture rate** slider.
+8. Let it run past **19:00**, or drag the slider to **19:05**. **Impact** shows the end-of-day summary for that one day at the top, then the separate per-year estimate. Move the **capture rate** slider.
 
 ## Business impact: how the numbers are built
 

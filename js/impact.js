@@ -1,8 +1,8 @@
 // Business impact: what the day's replay counted, plus an annual estimate with a capture-rate slider.
 // Every figure carries its source. Estimates are estimates: nothing here is measured from a live run.
-import { ctx, ui, esc, fmt, money, syncFor, stateNow } from './ctx.js?v=19';
-import { ASSUME } from './state.js?v=19';
-import { DAY_START, DAY_END } from './sync.js?v=19';
+import { ctx, ui, esc, fmt, money, syncFor, stateNow } from './ctx.js?v=20';
+import { ASSUME } from './state.js?v=20';
+import { DAY_START, DAY_END } from './sync.js?v=20';
 
 const DELAY_SHARE = 0.25; // assumption: share of delay cost (overtime, SLA credits) recoverable by acting on driver texts earlier
 

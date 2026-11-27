@@ -1,11 +1,11 @@
 // Parcel-centred screens: Parcels (home), parcel detail, Intake, Zones and Tomorrow's plan.
-import { ctx, ui, esc, dLabel, RISK_LABEL, fmt, syncFor, stateNow, dateLabel, money } from './ctx.js?v=19';
-import { STAGES, ASSUME, SHIFT_END, MIN_PER_STOP } from './state.js?v=19';
-import { capFor, checkAddress, h01, normPostcode, classifyAddress } from './rules.js?v=19';
-import { derive } from './state.js?v=19';
-import { Clock } from './sync.js?v=19';
-import { read } from './sync.js?v=19';
-import { statusChip } from './views_v1.js?v=19';
+import { ctx, ui, esc, dLabel, RISK_LABEL, fmt, syncFor, stateNow, dateLabel, money } from './ctx.js?v=20';
+import { STAGES, ASSUME, SHIFT_END, MIN_PER_STOP } from './state.js?v=20';
+import { capFor, checkAddress, h01, normPostcode, classifyAddress } from './rules.js?v=20';
+import { derive } from './state.js?v=20';
+import { Clock } from './sync.js?v=20';
+import { read } from './sync.js?v=20';
+import { statusChip } from './views_v1.js?v=20';
 
 export const DRV_COLORS = ['#2f6fd0', '#e06a1b', '#17956a', '#9c4fd1'];
 const STAGE_ORDER = Object.keys(STAGES);

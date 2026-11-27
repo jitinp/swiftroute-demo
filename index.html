@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwiftRoute Ops</title>
 <meta name="description" content="Parcel tracking, day replay, driver app, issues board, customer tracking and business impact for SwiftRoute (fictional demo).">
-<link rel="stylesheet" href="css/app.css?v=19">
+<link rel="stylesheet" href="css/app.css?v=20">
 </head>
 <body>
 <header class="top">
@@ -29,20 +29,13 @@
   </div>
   <div class="replay">
     <span class="rlabel">Day replay</span>
-    <details class="info"><summary aria-label="What is Day replay?">i</summary><div class="infobox"><b>Demo only.</b> Day replay runs one working day (Thu 26 Nov) so you can watch the dispatch board change from 06:30 to the end of the day: orders arriving, vans leaving, driver texts, failed drops and rebooking. Press <b>Play</b> or drag the slider. Up to 13:15 it follows the synthetic dataset; after that it is simulated. Nothing here is live.</div></details>
+    <details class="info"><summary aria-label="What is Day replay?">i</summary><div class="infobox"><b>Demo only.</b> Day replay runs one working day (Thu 26 Nov) so you can watch the dispatch board change from 06:30 to the end of the day: orders arriving, vans leaving, driver texts, failed drops and rebooking. Drag the slider to move through the day. Up to 13:15 it follows the synthetic dataset; after that it is simulated. Nothing here is live.</div></details>
     <span class="clockface"><b id="clock">06:30</b> <small>Thu 26 Nov</small></span>
     <input type="range" id="dayslider" data-act="scrub" min="390" max="1170" step="5" value="390" title="Drag to move through the day">
     <span id="stage" class="stage"></span>
-    <span class="rctl">
-      <button class="sm" id="playbtn" data-act="play">▶ Play</button>
-      <select class="sm" data-act="jump" title="Jump to a moment in the day"><option value="">Jump to…</option>
-        <option value="390">06:30 Hub opens</option><option value="470">07:50 Routes out</option><option value="520">08:40 Vans out</option>
-        <option value="630">10:30 Late orders</option><option value="795">13:15 Data "now"</option><option value="1020">17:00 Last drops</option><option value="1145">19:05 End of day</option></select>
-      <button class="ghost sm" data-act="reset" title="Clear all demo changes and restart the day">Reset</button>
-    </span>
   </div>
 </header>
 <main id="app"><p class="muted pad">Loading…</p></main>
-<script type="module" src="js/app.js?v=19"></script>
+<script type="module" src="js/app.js?v=20"></script>
 </body>
 </html>
