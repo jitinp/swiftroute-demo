@@ -1,6 +1,6 @@
 // Shared state for the views: the day file, UI state, the sync instance, helpers.
-import { createSync, Clock, read } from './sync.js?v=20';
-import { derive, fmt } from './state.js?v=20';
+import { createSync, Clock, read } from './sync.js?v=21';
+import { derive, fmt } from './state.js?v=21';
 
 export const ctx = { day: null, report: null, known: null, driverById: new Map(), sync: null, syncKey: null, render: () => {} };
 

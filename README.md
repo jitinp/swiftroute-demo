@@ -137,9 +137,24 @@ Annual estimate = baseline × addressable share × **capture rate** (slider, def
 | Support handling | £19.0k | 35%: "where is my parcel", answered by the auto-reply and tracking link | ≈ £2.0k |
 | Delays (overtime + SLA credits) | £61.5k | 25%: **assumption**, from acting on delay and breakdown texts sooner | ≈ £4.6k |
 | **Cash total** | | | **≈ £19.6k/yr, about half of current profit** (£13k–£26k at 20–40%) |
-| Office time | 15.9 h/day | route build, check-ins, triage, reroute decisions, failed-delivery admin, end-of-day reconciliation, outbound customer callbacks | ≈ 4.8 h/day freed. Worth £23.3k/yr at the dispatcher rate, but only cash if the rota changes, so it is kept out of the cash total |
+| Office time | 25.8 h/day of logged coordination | per task, below | ≈ 14.1 h/day at 500 a day (49% of coordination, about 2 people's work). Worth about £69k/yr at the dispatcher rate: hiring avoided as volume grows, not cash today |
 
-**If volume doubled (500 → 1,000 a day).** Office coordination hours follow a straight line in daily deliveries, fitted on 178 days of `dispatch_activity.csv` against `daily_pnl.csv` (15.9 h + 0.026 h per delivery, r = 0.63): about 29.0 h/day at 500 and 42.0 h/day at 1,000. The tasks above are assumed to grow at the same rate, so the app frees about 5.4 h/day at 500 and 7.8 h/day at 1,000 (30% capture). That leaves 34.2 h/day for people at 1,000, about 5.3 h/day more than today's 29.0 at 500, so the team would need roughly one more person; it breaks even at about 50% capture. The data never went above 519 a day, so 1,000 is an extrapolation.
+**Office time, task by task.** The cash lines use one capture rate (slider). Office time doesn't: each task gets its own share, because some the app simply does and others still need a person. The shares are assumptions about what each feature does, stated on screen next to each one; the app has never run on a real day, so nothing has measured them.
+
+| Task (`dispatch_activity.csv`) | h/day | Share the app takes | Why |
+|---|---|---|---|
+| Driver check-in calls | 2.76 | 85% | drivers mark each stop in one tap or by text; quiet drivers are flagged |
+| Morning route build | 2.09 | 85% | orders assigned by zone as they arrive; rota re-plans itself |
+| Failed delivery admin | 1.52 | 80% | 19:00 sweep rebooks or returns automatically |
+| Outbound customer callbacks | 1.28 | 75% | affected customers texted automatically |
+| End-of-day reconciliation | 1.55 | 70% | one record per parcel; automatic day summary |
+| Reroute decisions | 2.22 | 60% | delay plan proposes moves; a person approves |
+| Exception triage | 4.52 | 50% | Issues board shows only what needs a person |
+| Customer enquiries taken by dispatch | 4.55 | 35% | the "where is my parcel" share, answered by the tracking link |
+
+Merchant queries, hub coordination and email are left as they are.
+
+**If volume doubled (500 → 1,000 a day).** Office coordination hours follow a straight line in daily deliveries, fitted on 178 days of `dispatch_activity.csv` against `daily_pnl.csv` (15.9 h + 0.026 h per delivery, r = 0.63): about 29.0 h/day at 500 and 42.0 h/day at 1,000. The app takes on 49% of it, so people are left with 14.9 h/day at 500 and 21.5 h/day at 1,000: 7.4 h/day less than the team does today. The current team handles double the volume without a new hire. If every share were half as good, it would be 2.8 h/day over (about 0.4 of a person). The data never went above 519 a day, so 1,000 is an extrapolation.
 
 A cross-check from the full replay: 8 failures were avoided today, about £36. Over 365 days that is roughly £13k, close to the £13.0k the annual model gives for failed deliveries at 30%.
 
