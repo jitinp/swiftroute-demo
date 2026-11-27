@@ -1,8 +1,8 @@
 # SwiftRoute Ops v2
 
-A static web page that replays one working day at SwiftRoute (Thu 26 Nov 2026) parcel by parcel, and adds up what better coordination is worth in £ and hours. No login, no backend, no paid services, no AI.
+A static web page that replays one working day at SwiftRoute (Thu 26 Nov 2026) parcel by parcel, and adds up what better coordination is worth in £ and hours. No login, no backend, no paid services. The optional AI step for driver texts is off unless a proxy is set up (see below).
 
-The point is not the tool. It shows SwiftRoute's owner where the money goes: the data has **£149k a year of avoidable cost** against **£38k a year of profit**, and the **Impact** tab shows, line by line, how much of that a few simple tools could keep.
+The point is not the tool. It shows SwiftRoute's owner where the money goes: the data has **£149k a year of avoidable cost** against **£35.5k a year of profit**, and the **Impact** tab shows, line by line, how much of that a few simple tools could keep.
 
 ## Run it
 
@@ -137,7 +137,9 @@ Annual estimate = baseline × addressable share × **capture rate** (slider, def
 | Support handling | £19.0k | 35%: "where is my parcel", answered by the auto-reply and tracking link | ≈ £2.0k |
 | Delays (overtime + SLA credits) | £61.5k | 25%: **assumption**, from acting on delay and breakdown texts sooner | ≈ £4.6k |
 | **Cash total** | | | **≈ £19.6k/yr, about half of current profit** (£13k–£26k at 20–40%) |
-| Office time | 9.4 h/day | route build, check-ins, triage | ≈ 2.8 h/day freed. Worth £13.7k/yr at the dispatcher rate, but only cash if the rota changes, so it is kept out of the cash total |
+| Office time | 15.9 h/day | route build, check-ins, triage, reroute decisions, failed-delivery admin, end-of-day reconciliation, outbound customer callbacks | ≈ 4.8 h/day freed. Worth £23.3k/yr at the dispatcher rate, but only cash if the rota changes, so it is kept out of the cash total |
+
+**If volume doubled (500 → 1,000 a day).** Office coordination hours follow a straight line in daily deliveries, fitted on 178 days of `dispatch_activity.csv` against `daily_pnl.csv` (15.9 h + 0.026 h per delivery, r = 0.63): about 29.0 h/day at 500 and 42.0 h/day at 1,000. The tasks above are assumed to grow at the same rate, so the app frees about 5.4 h/day at 500 and 7.8 h/day at 1,000 (30% capture). That leaves 34.2 h/day for people at 1,000, about 5.3 h/day more than today's 29.0 at 500, so the team would need roughly one more person; it breaks even at about 50% capture. The data never went above 519 a day, so 1,000 is an extrapolation.
 
 A cross-check from the full replay: 8 failures were avoided today, about £36. Over 365 days that is roughly £13k, close to the £13.0k the annual model gives for failed deliveries at 30%.
 

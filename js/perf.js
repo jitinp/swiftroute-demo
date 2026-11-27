@@ -1,7 +1,7 @@
 // Performance: deliveries, time and failures per driver and zone, by day / week / month,
 // from Jun-Nov 2026 (data/history.json, built by scripts/build_history.py), with the
 // replayed day beside it as "with the app".
-import { ctx, ui, esc, dLabel, money, fmt, syncFor, stateNow, emit } from './ctx.js?v=15';
+import { ctx, ui, esc, dLabel, money, fmt, syncFor, stateNow, emit } from './ctx.js?v=16';
 
 const REASON_LABEL = {
   address_not_found: 'Address not found', customer_not_in: 'Customer not in', no_answer_on_phone: 'No answer on phone',

@@ -279,9 +279,29 @@ for r in rows('waste_ledger.csv'):
     waste[r['category']][0] += float(r['cost_gbp'])
     waste[r['category']][1] += float(r['units'])
 act = defaultdict(lambda: [0.0, 0])
+act_day = Counter()
 for r in rows('dispatch_activity.csv'):
     act[r['activity_type']][0] += float(r['duration_minutes'] or 0)
     act[r['activity_type']][1] += 1
+    act_day[r['date']] += float(r['duration_minutes'] or 0)
+
+# How office coordination grows with volume: a straight line through each full day's
+# logged coordination hours (dispatch_activity.csv) against deliveries booked (daily_pnl.csv).
+vol_day = Counter()
+for r in pnl:
+    vol_day[r['date']] += float(r['deliveries_booked'])
+fit_days = sorted(d for d in vol_day if d in act_day and d < TODAY)
+fx = [vol_day[d] for d in fit_days]; fy = [act_day[d] / 60 for d in fit_days]
+mx, my = sum(fx) / len(fx), sum(fy) / len(fy)
+sxx = sum((x - mx) ** 2 for x in fx); syy = sum((y - my) ** 2 for y in fy)
+sxy = sum((x - mx) * (y - my) for x, y in zip(fx, fy))
+recent = fit_days[-28:]
+growth = {
+    'days': len(fit_days), 'slope_h_per_delivery': round(sxy / sxx, 5), 'intercept_h': round(my - sxy / sxx * mx, 2),
+    'r': round(sxy / (sxx * syy) ** 0.5, 2),
+    'recent_volume': round(sum(vol_day[d] for d in recent) / len(recent)),
+    'recent_hours': round(sum(act_day[d] for d in recent) / len(recent) / 60, 1),
+}
 all_enq = rows('customer_enquiries.csv')
 hm = [float(r['handling_minutes']) for r in all_enq if r['handling_minutes']]
 cost = {r['parameter']: float(r['value']) for r in rows('cost_model.csv')}
@@ -301,6 +321,7 @@ baseline = {
     'unit_cost': {k: round(v[0] / v[1], 2) for k, v in waste.items() if v[1]},
     'hours_per_day': {k: round(v[0] / 60 / days, 2) for k, v in act.items()},
     'events_per_day': {k: round(v[1] / days, 1) for k, v in act.items()},
+    'coordination_growth': growth,
     'enquiries_per_day': round(len(all_enq) / days, 1), 'enquiry_avg_minutes': round(sum(hm) / len(hm), 1),
     'failure_rate': {k: round(v, 4) for k, v in rate.items()},
     'failure_reason_share': {k: round(v, 3) for k, v in reason_share.items()},

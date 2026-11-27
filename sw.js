@@ -3,7 +3,7 @@
 // Strategy: network first (so a new version shows up straight away), falling back to the saved
 // copy when the network fails or takes more than 3 s. Every successful fetch refreshes the copy.
 // Actions taken offline are already queued in localStorage by sync.js and sent when back online.
-const V = '15'; // must equal the ?v= stamp in index.html and js/*.js (bump together)
+const V = '16'; // must equal the ?v= stamp in index.html and js/*.js (bump together)
 const CACHE = 'swiftroute-v' + V;
 const FILES = [
   './', 'index.html', `css/app.css?v=${V}`,

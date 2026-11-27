@@ -1,13 +1,13 @@
 // SwiftRoute v2: one static page, hash routes, no login, no backend, no AI.
-import { Clock, DAY_START, DAY_END, read, write } from './sync.js?v=15';
-import { ctx, ui, esc, fmt, syncFor, stateNow, emit } from './ctx.js?v=15';
-import { parseDriverMessage } from './parser.js?v=15';
-import { parseCSV } from './rules.js?v=15';
-import { aiOn, aiParse } from './ai.js?v=15';
-import { viewDriver, viewIssues, viewTrack, viewTrackIndex, viewParser, autoReply } from './views_v1.js?v=15';
-import { viewParcels, viewParcel, viewIntake, viewZones, rowToOrder } from './views_ops.js?v=15';
-import { viewImpact } from './impact.js?v=15';
-import { viewPerformance } from './perf.js?v=15';
+import { Clock, DAY_START, DAY_END, read, write } from './sync.js?v=16';
+import { ctx, ui, esc, fmt, syncFor, stateNow, emit } from './ctx.js?v=16';
+import { parseDriverMessage } from './parser.js?v=16';
+import { parseCSV } from './rules.js?v=16';
+import { aiOn, aiParse } from './ai.js?v=16';
+import { viewDriver, viewIssues, viewTrack, viewTrackIndex, viewParser, autoReply } from './views_v1.js?v=16';
+import { viewParcels, viewParcel, viewIntake, viewZones, rowToOrder } from './views_ops.js?v=16';
+import { viewImpact } from './impact.js?v=16';
+import { viewPerformance } from './perf.js?v=16';
 
 const $app = document.getElementById('app');
 ctx.day = await fetch('data/day.json').then(r => r.json());

@@ -7,8 +7,8 @@
 //   system    what this app does by itself (address check, zone auto-assign, confirm links,
 //             simulated customer replies, end-of-day sweep)
 //   log       what people did in the app (drivers, dispatchers, customers)
-import { parseDriverMessage, parseCustomerMessage } from './parser.js?v=15';
-import { h01, pickDriver, defaultWindow, checkAddress, dropFor, PROP_LABEL, classifyAddress } from './rules.js?v=15';
+import { parseDriverMessage, parseCustomerMessage } from './parser.js?v=16';
+import { h01, pickDriver, defaultWindow, checkAddress, dropFor, PROP_LABEL, classifyAddress } from './rules.js?v=16';
 
 export const QUIET_MIN = 30;        // flag a driver who hasn't synced for this long
 export const MIN_PER_STOP = 8;      // rough minutes per stop for capacity summaries (data: ~7-9)

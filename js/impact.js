@@ -1,8 +1,8 @@
 // Business impact: what the day's replay counted, plus an annual estimate with a capture-rate slider.
 // Every figure carries its source. Estimates are estimates: nothing here is measured from a live run.
-import { ctx, ui, esc, fmt, money, syncFor, stateNow } from './ctx.js?v=15';
-import { ASSUME } from './state.js?v=15';
-import { DAY_START, DAY_END } from './sync.js?v=15';
+import { ctx, ui, esc, fmt, money, syncFor, stateNow } from './ctx.js?v=16';
+import { ASSUME } from './state.js?v=16';
+import { DAY_START, DAY_END } from './sync.js?v=16';
 
 const DELAY_SHARE = 0.25; // assumption: share of delay cost (overtime, SLA credits) recoverable by acting on driver texts earlier
 
@@ -27,9 +27,22 @@ export function model(day, capture) {
     { k: 'Morning route build', h: H.morning_route_build, src: 'dispatch_activity.csv: morning_route_build', how: 'zone rule does the first pass' },
     { k: 'Driver check-in calls', h: H.driver_checkin, src: 'dispatch_activity.csv: driver_checkin', how: 'status comes from the driver app, last-seen and quiet flags' },
     { k: 'Exception triage', h: H.exception_triage, src: 'dispatch_activity.csv: exception_triage', how: 'Issues board: only what needs a person, with one-click fixes' },
+    { k: 'Reroute decisions', h: H.reroute_decision, src: 'dispatch_activity.csv: reroute_decision', how: 'delay knock-on plan proposes the moves (drivers with spare time, else tomorrow first); one click to apply' },
+    { k: 'Failed delivery admin', h: H.failed_delivery_admin, src: 'dispatch_activity.csv: failed_delivery_admin', how: '19:00 sweep rebooks failed drops first on tomorrow\'s route, or returns refused ones' },
+    { k: 'End-of-day reconciliation', h: H.end_of_day_reconciliation, src: 'dispatch_activity.csv: end_of_day_reconciliation', how: 'every parcel has one record and a timeline; the day closes with an automatic summary' },
+    { k: 'Outbound customer callbacks', h: H.customer_callback_outbound, src: 'dispatch_activity.csv: customer_callback_outbound', how: 'affected customers are texted automatically (delays, rebooks, address checks)' },
   ].map(x => ({ ...x, saved: x.h * capture }));
   const hSaved = hours.reduce((a, x) => a + x.saved, 0);
-  return { levers, cash, hours, hSaved, hourRate, hoursValue: hSaved * hourRate * 365, profit: B.annual.profit_gbp, waste: B.annual.waste_total, B, wismo: r };
+  // Double the volume. Coordination hours follow a straight line in deliveries (fitted on the data);
+  // each task is assumed to grow at that same rate, so the hours freed grow with it.
+  const G = B.coordination_growth, allH = Object.values(H).reduce((a, b) => a + b, 0);
+  const need = (v) => G.intercept_h + G.slope_h_per_delivery * v;
+  const taskH = hours.reduce((a, x) => a + x.h, 0);
+  const at = (v) => ({ v, need: need(v), freed: taskH * capture * need(v) / allH });
+  const v0 = 500, now = at(v0), dbl = at(2 * v0);
+  const breakEven = (dbl.need - now.need) / (taskH * dbl.need / allH);
+  const growth = { G, now, dbl, short: dbl.need - dbl.freed - now.need, breakEven };
+  return { levers, cash, hours, hSaved, hourRate, hoursValue: hSaved * hourRate * 365, profit: B.annual.profit_gbp, waste: B.annual.waste_total, B, wismo: r, growth };
 }
 
 export function viewImpact() {
@@ -68,7 +81,7 @@ export function viewImpact() {
     <div class="card hero"><small>Avoidable cost the data shows</small><div class="stat">${money(M.waste)}<small>/yr</small></div><small class="muted">waste_ledger.csv, ${B.period}, ×365/${B.days_covered}</small></div>
     <div class="card hero"><small>SwiftRoute's annual profit</small><div class="stat">${money(M.profit)}<small>/yr</small></div><small class="muted">daily_pnl.csv contribution, same period, on ${money(B.annual.revenue_gbp)} revenue</small></div>
     <div class="card hero ok"><small>Cash this could keep, at ${ui.capture}% capture</small><div class="stat">${money(M.cash)}<small>/yr</small></div><small>= <b>${Math.round(pctOfProfit * 100)}% of current profit</b>. Range ${money(lo.cash)}–${money(hi.cash)} at 20–40%.</small></div>
-    <div class="card hero"><small>Office time freed, at ${ui.capture}%</small><div class="stat">${M.hSaved.toFixed(1)}<small> h/day</small></div><small class="muted">of ${(B.hours_per_day.morning_route_build + B.hours_per_day.driver_checkin + B.hours_per_day.exception_triage).toFixed(1)} h/day on these tasks. Worth ${money(M.hoursValue)}/yr at the dispatcher rate, but only cash if the rota changes.</small></div>
+    <div class="card hero"><small>Office time freed, at ${ui.capture}%</small><div class="stat">${M.hSaved.toFixed(1)}<small> h/day</small></div><small class="muted">of ${M.hours.reduce((a, x) => a + x.h, 0).toFixed(1)} h/day on the tasks the app takes on. Worth ${money(M.hoursValue)}/yr at the dispatcher rate, but only cash if the rota changes.</small></div>
   </div>
   <div class="card row"><b>Capture rate</b><input type="range" min="10" max="60" step="5" value="${ui.capture}" data-act="capture" id="capture" style="flex:1;max-width:360px"><b>${ui.capture}%</b>
     <small class="muted">The share of each addressable cost the tools actually remove in practice. 20–40% is a conservative range for a first year; there is no live data to measure it yet.</small></div>
@@ -86,6 +99,18 @@ export function viewImpact() {
       ${M.hours.map(x => `<tr><td>${x.k}<br><small class="muted">${x.src}</small></td><td>${x.h}</td><td><small>${x.how}</small></td><td><b>${x.saved.toFixed(2)}</b></td></tr>`).join('')}
       <tr><td colspan="4"><small class="muted">All coordination work in dispatch_activity.csv adds up to ${Object.values(B.hours_per_day).reduce((a, b) => a + b, 0).toFixed(1)} h/day. Customer enquiry time is in the support cash line above, not here, so it isn't counted twice. Rates: dispatcher ${money(C.dispatcher_per_day_gbp)}/day, support agent ${money(C.support_agent_per_day_gbp)}/day (cost_model.csv).</small></td></tr>
     </table></div>
+    ${(() => { const g = M.growth, h1 = (v) => v.toFixed(1); const ok = g.short <= 0; return `<div class="card">
+      <h3 style="margin-top:0">If volume doubled: 500 to 1,000 deliveries a day</h3>
+      <table>
+        <tr><th></th><th>500 a day</th><th>1,000 a day</th></tr>
+        <tr><td>Office coordination needed<br><small class="muted">straight line through ${g.G.days} days of dispatch_activity.csv against deliveries (r = ${g.G.r})</small></td><td>${h1(g.now.need)} h/day</td><td>${h1(g.dbl.need)} h/day</td></tr>
+        <tr><td>Freed by the app, at ${ui.capture}% capture<br><small class="muted">the tasks above, grown at the same rate as all coordination</small></td><td>${h1(g.now.freed)} h/day</td><td>${h1(g.dbl.freed)} h/day</td></tr>
+        <tr><td><b>Left for people</b></td><td>${h1(g.now.need - g.now.freed)} h/day</td><td><b>${h1(g.dbl.need - g.dbl.freed)} h/day</b></td></tr>
+      </table>
+      <p style="margin-bottom:0"><b>${ok ? `At ${ui.capture}% capture, the team handles 1,000 a day with less coordination than it does today at 500 (${h1(g.now.need)} h/day).` : `At ${ui.capture}% capture, 1,000 a day leaves ${h1(g.short)} h/day more than the team does today at 500 (${h1(g.now.need)} h/day): about ${(g.short / 6.8).toFixed(1)} more people at 6.8 working hours each.`}</b>
+      It breaks even at <b>${Math.round(g.breakEven * 100)}% capture</b>.</p>
+      <small class="muted">Today's team is taken as fully loaded at 500 a day (the dispatchers already log 77–89% of their shifts). The line is fitted on 6 months that never went above 519 a day, so 1,000 is an extrapolation. Driver hours and van capacity are not in this card.</small>
+    </div>`; })()}
     <p class="muted"><small>Not counted: fuel and van time from tighter zones (no route optimiser here), merchant churn from late deliveries, and the software's own cost (free tiers, static hosting).</small></p>
   </div>
   <div>
